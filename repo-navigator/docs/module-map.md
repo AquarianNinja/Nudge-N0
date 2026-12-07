@@ -23,3 +23,8 @@ One line per key module: `path` · purpose and main exports. Update it in the st
 - `src/background/auth/token-store.ts` · token in extension-origin IndexedDB (D4); `credentialSlotId` on save, purge callback on replace/delete
 - `src/background/cache/tree-cache.ts` · IndexedDB TreeCache: content-addressed trees, ref→SHA map with freshness window, LRU eviction, per-repo/credential-slot purge
 - `tests/mocks/chrome-storage-mock.ts` · in-memory `chrome.storage.local` + `onChanged` mock for unit tests
+- `src/background/api/github-client.ts` · GitHubClient: per-host base URL (GHE + E2E swap), documented headers, host-matched Authorization, status→error mapping, bounded server retry
+- `src/background/api/rate-limit-controller.ts` · per-host rate state from documented headers; pause-while-limited snapshots
+- `src/background/api/request-coalescer.ts` · identical in-flight requests share one fetch
+- `src/background/api/concurrency-limiter.ts` · bounded concurrent request queue
+- `src/background/api/redact.ts` · redactText/redactHeaders/redactError for every log and diagnostic path
