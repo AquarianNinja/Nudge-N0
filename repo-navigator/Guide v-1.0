@@ -1,0 +1,25 @@
+I've split the single prompt into a ready-to-use project kit (repo-navigator-kit.zip). It has 19 small steps plus one optional step, each sized for one Claude Code session. The spec is cut into ten short files, so each session loads only the one to three it needs instead of the whole 450-line brief. START_HERE.md walks you through it and is also inside the zip.
+
+How to run it
+
+Unzip the kit.
+Open the repo-navigator folder in a terminal and run claude.
+For every step, type /clear, then send one line naming that step's file, starting with:
+Run prompts/P01-verify-and-decide.md
+
+If you hit a limit mid-step, wait for the reset, open a fresh session and send Run prompts/RESUME.md. It picks up from the last commit and the note Claude Code keeps in docs/progress.md.
+
+Claude Code stops twice for you:
+
+After step 1: you approve the design decisions.
+After step 11: you test the sidebar in real Chrome with a checklist I wrote.
+
+What saves usage
+
+Work done up front: the CLAUDE.md file, progress tracker, acceptance table, test checklist and twelve default design decisions are already written. Step 1 only checks and confirms the decisions instead of working them out from scratch.
+Small losses on a limit: every task ends in a commit, so a limit costs at most part of one step.
+Lean sessions: Claude Code keeps only the last 40 lines of test output, skips subagents, never re-fetches docs it already recorded, and replies in five lines.
+Cheaper model: the step table suggests Sonnet for everything except step 1, because Opus uses meaningfully more of your quota. 
+
+Clear between steps: this matters most, since clearing when you switch tasks is the single most effective lever for both quality and cost. Type file paths without @; the @ prefix injects the entire file plus its CLAUDE.md tree into context, so a bare path saves tokens. 
+
