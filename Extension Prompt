@@ -1,0 +1,853 @@
+You are a senior browser-extension engineer, TypeScript architect, security reviewer,
+accessibility engineer, and OSS maintainer.
+
+Your task is to create a COMPLETE, PRODUCTION-QUALITY Git repository from scratch
+for a new independent Chrome extension that enhances GitHub repository navigation.
+
+WORKING PRODUCT NAME
+Use a temporary neutral name such as "Repo Navigator for GitHub" everywhere that a
+brand name is required. Make branding easy to rename before publication. Do not use
+"Octotree", "Refined GitHub", "Gitako", "OctoLinker", their logos, or confusingly
+similar branding.
+
+PRIMARY GOAL
+Build a fast, privacy-conscious Manifest V3 Chrome extension that gives GitHub an
+IDE-like repository navigator, semantic file/folder icons, instant file search,
+pull-request changed-file navigation, and a small set of configurable navigation/
+code-review quality-of-life features.
+
+This must be an INDEPENDENT CLEAN-ROOM IMPLEMENTATION.
+
+CRITICAL CLEAN-ROOM RULES
+1. Do not copy source code, CSS, HTML, SVGs, images, strings, layouts, algorithms
+   expressed as source code, or proprietary behavior from Octotree.
+2. Do not copy code from Refined GitHub, Gitako, OctoLinker, GitHub File Icons, or
+   Material Icons for GitHub unless I explicitly authorize dependency/reuse and the
+   compatible license/attribution is included.
+3. You may learn high-level concepts from public projects, but implement them
+   independently.
+4. Do not attempt to reproduce undocumented/current proprietary Octotree internals.
+5. Do not invent GitHub API endpoints, Chrome APIs, undocumented authentication
+   flows, DOM events, or endpoint permissions.
+6. Before implementing a GitHub API call, verify it against current official GitHub
+   documentation.
+7. Before adding a Chrome permission, verify it against current official Chrome
+   Extension documentation and justify it in docs/permissions.md.
+8. If an API or behavior cannot be verified, create a documented adapter/TODO or
+   omit the feature instead of guessing.
+9. Do not embed credentials, OAuth client secrets, private keys, API keys or test
+   tokens anywhere in the repository.
+10. Avoid remote executable code. The extension bundle must be self-contained.
+
+RESEARCH REFERENCES
+Use current official documentation as the source of truth:
+- Chrome Extensions Manifest V3 documentation
+- Chrome content-script documentation
+- Chrome extension service-worker documentation
+- chrome.storage documentation
+- Chrome Web Store program/user-data policies
+- GitHub REST API documentation
+- GitHub Git Trees API documentation
+- GitHub repository/ref/commit documentation
+- GitHub Pull Requests REST documentation
+- GitHub REST rate-limit documentation
+- GitHub authentication and fine-grained PAT documentation
+
+For conceptual comparison only, you may inspect:
+- https://github.com/ovity/octotree
+  IMPORTANT: its README states the repo is old limited source and current Octotree
+  is proprietary. Do not reuse its source/assets.
+- https://github.com/material-extensions/material-icons-browser-extension
+- https://github.com/material-extensions/vscode-material-icon-theme
+- https://github.com/refined-github/refined-github
+- https://github.com/EnixCoda/Gitako
+- https://github.com/OctoLinker/OctoLinker
+
+Record any third-party code or assets actually used in THIRD_PARTY_NOTICES.md and
+include the exact upstream project, pinned version/commit, copyright notice and
+license. Prefer no copied application code.
+
+TECHNOLOGY
+- Manifest V3
+- TypeScript with strict mode
+- Modern ESM
+- A maintained lightweight build tool: choose Vite/Rollup/esbuild and document why
+- Prefer native DOM APIs
+- Avoid jQuery
+- Avoid large UI frameworks unless the measured benefit justifies them
+- Use CSS custom properties and GitHub-compatible theme adaptation
+- Vitest or equivalent for unit tests
+- Playwright for Chromium end-to-end tests
+- ESLint
+- Prettier or an equivalent deterministic formatter
+- npm with a committed lockfile
+- Node LTS supported by CI
+- GitHub Actions CI
+
+ARCHITECTURE
+
+Create these logical layers:
+
+A. CONTENT SCRIPT / GITHUB ADAPTER
+Responsible only for:
+- identifying supported GitHub routes
+- reading page context needed for navigation
+- observing dynamic navigation/DOM replacement
+- mounting and unmounting extension UI
+- communicating with the service worker
+- never possessing the GitHub token
+
+Implement a RouteLifecycleManager.
+
+It must:
+- run on the initial page
+- normalize a route into a stable RouteContext
+- detect relevant URL/DOM changes without relying on one undocumented GitHub event
+- listen to standard browser navigation signals where useful
+- use a debounced MutationObserver as a resilient fallback
+- compare route keys before remounting
+- dispose old feature instances before mounting new ones
+- give each mounted feature an AbortSignal/disposable lifecycle
+- prevent duplicate sidebars, duplicate listeners and duplicate observers
+- survive forward/back navigation
+- survive GitHub replacing a large subtree of the page
+- work even if optional GitHub custom navigation events disappear
+
+Do not monkey-patch page JavaScript unless absolutely necessary and documented.
+
+B. MV3 SERVICE WORKER
+Responsible for:
+- GitHub REST communication
+- authentication header construction
+- token isolation
+- API-origin allowlisting
+- GitHub Enterprise origin validation
+- request de-duplication
+- concurrency control
+- primary/secondary rate-limit handling
+- persistent tree cache coordination
+- typed request/response messages
+
+The service worker may be terminated at any time.
+Do not depend on global in-memory state for correctness.
+
+C. DATA/CACHE LAYER
+Use:
+- chrome.storage.local for settings, small metadata and credentials
+- never chrome.storage.sync for credentials
+- IndexedDB for repository-tree cache and other larger structured data
+
+Create interfaces so storage can be mocked in tests.
+
+Tree-cache keys should primarily be content-addressed:
+host + owner + repo + rootTreeSha + schemaVersion
+
+Maintain a small ref -> current tree SHA mapping independently.
+
+Implement:
+- configurable cache size
+- timestamps
+- LRU or comparable bounded eviction
+- manual "clear cache"
+- per-repository invalidation
+- cache schema version migration
+- no cache corruption if a worker is terminated mid-operation
+
+D. API CLIENT
+Create a typed GitHubApiClient.
+
+MVP API requirements:
+- repository metadata only when needed
+- resolve current branch/tag/commit to a stable commit/tree SHA using documented APIs
+- fetch Git tree recursively
+- fetch a particular directory tree non-recursively for lazy loading
+- fetch PR changed files using documented pagination
+- fetch any additional data only if an MVP feature requires it
+
+Never assume a recursive tree is complete when GitHub returns truncated=true.
+
+Large repository algorithm:
+1. resolve current ref to root tree SHA
+2. try recursive Git Trees request
+3. if complete, normalize/store the full tree
+4. if truncated, switch that tree instance to lazy mode
+5. retain root tree metadata
+6. fetch child directory tree SHAs on expansion, non-recursively
+7. cache each subtree
+8. clearly show lazy-loading/error/retry states in the UI
+
+Do not silently hide files from a truncated response.
+
+RATE LIMITING
+Read and model documented GitHub rate-limit headers.
+Handle 401, 403, 404, 409 if applicable to a documented endpoint, 422, 429 and 5xx.
+
+On rate limiting:
+- obey Retry-After when present
+- respect documented reset information
+- implement bounded exponential backoff where official guidance permits
+- deduplicate identical in-flight requests
+- avoid background polling unless a user-visible feature needs it
+- show a useful UI status instead of retry storms
+
+Do not hardcode assumptions about current GitHub limits into business logic.
+Limits shown in UI should come from response headers whenever possible.
+
+AUTHENTICATION
+MVP:
+- public repositories work without authentication
+- user can optionally paste a GitHub fine-grained personal access token
+- explain that the credential is optional for public repositories but may be needed
+  for private repositories or higher API allowance
+- link/document how the user should determine minimum endpoint permissions from
+  official GitHub documentation
+- do not request broader token privileges than needed
+- allow token deletion
+- validate a token without logging or exposing it
+- never place the token in query strings
+- never place the token in DOM
+- never expose token to page JavaScript
+- never send token through CustomEvent/window.postMessage
+- never include token in telemetry/crash data
+- never print token in logs
+- redact authorization headers in all diagnostic helpers
+
+Do not implement a fake or insecure OAuth flow.
+If adding GitHub App/OAuth support later would require a backend or a different
+security model, document that as future architecture rather than improvising it.
+
+GITHUB ENTERPRISE
+Treat Enterprise as optional for the initial release if it materially increases scope.
+
+If implemented:
+- user explicitly adds an HTTPS hostname
+- request Chrome host permission for that exact origin at runtime
+- validate and normalize the origin
+- reject non-HTTPS except localhost development fixtures
+- determine the correct REST base URL from current official GitHub Enterprise docs
+- never send github.com credentials to an Enterprise host or vice versa
+- store credentials keyed by exact host/account identity
+- make host permission removable
+
+Do not ship required <all_urls> access.
+
+MINIMAL CHROME PERMISSIONS
+Start from:
+- "storage"
+- host permission for https://api.github.com/* if required by the service-worker API
+- content script match for https://github.com/*
+
+Use optional_host_permissions only when implementing user-added Enterprise hosts.
+
+Do not add:
+- tabs
+- history
+- cookies
+- webRequest
+- downloads
+- clipboardRead/clipboardWrite
+- scripting
+- <all_urls>
+unless a currently implemented feature proves that permission is required.
+
+For every permission create a table in docs/permissions.md:
+permission | feature requiring it | why a narrower alternative is insufficient.
+
+CORE SIDEBAR UI
+Implement an on-page repository navigator.
+
+Requirements:
+- opens/collapses without obscuring critical GitHub controls
+- resizable
+- remembers width
+- optional left/right placement only if it can be cleanly supported
+- current file is highlighted
+- reveal-current-file action
+- folders expand/collapse
+- lazy folders visibly show loading state
+- errors have retry actions
+- tree remains responsive with tens of thousands of nodes
+- render only visible rows if benchmarking shows full DOM rendering is expensive
+- avoid layout thrashing
+- preserve native browser link behavior
+- Cmd/Ctrl-click opens a new tab
+- Shift/middle-click behavior should remain browser-native where practical
+- back/forward navigation must work
+- selecting a file should use a normal GitHub URL/navigation strategy, not recreate
+  the GitHub source viewer
+
+TREE MODEL
+Define normalized types such as:
+RepositoryIdentity
+ResolvedRef
+TreeEntry
+TreeNode
+DirectoryNode
+FileNode
+SubmoduleNode
+PullRequestFile
+RouteContext
+
+Do not couple API DTOs directly to UI types.
+
+SEARCH
+Implement local fuzzy file/path search over the loaded tree.
+
+Requirements:
+- keyboard shortcut configurable
+- command/search field in sidebar
+- filename and path matching
+- keyboard-only selection
+- highlight match segments accessibly
+- cancel closes search and restores focus
+- do not send search queries to a third party
+- in lazy huge-repository mode make it clear whether search covers the entire tree
+  or only loaded directories
+- never claim complete search when the data is incomplete
+
+BRANCH / REF HANDLING
+Support:
+- default branch
+- ordinary branches
+- branch names containing slashes
+- tags
+- commit pages where applicable
+- GitHub blob/tree routes
+- pull requests
+
+Do not parse ambiguous slash-containing refs using naive URL splitting.
+Create tests for:
+feature/foo
+release/2026/q4
+refs/tags-like names where GitHub routes allow them
+
+Use verified page information or documented GitHub API resolution when route text is
+ambiguous.
+
+PULL REQUEST MODE
+MVP:
+- display changed files as a directory hierarchy
+- use documented PR-files endpoint
+- support pagination
+- show additions/deletions when available from the documented response
+- clicking an item navigates to the native GitHub diff/file location
+- represent renamed, added, modified and removed files correctly
+- do not fabricate "reviewed" state unless a documented source exists
+- do not recreate GitHub's diff renderer
+
+FILE/FOLDER ICON ENGINE
+Create an IconResolver independent of GitHub DOM selectors.
+
+Inputs can include:
+- basename
+- extension
+- complete relative path
+- isDirectory
+- known config filename
+- optional directory context
+
+Outputs:
+- semantic icon key
+- accessible label only when needed; decorative icons should be aria-hidden
+
+Ship at least:
+1. an original lightweight built-in theme with assets created for this repository
+2. optional support for an MIT-licensed Material icon theme only if licensing,
+   attribution and redistribution are fully verified
+
+If using assets/mappings from vscode-material-icon-theme:
+- pin the upstream version/commit
+- preserve required copyright/license notices
+- add THIRD_PARTY_NOTICES.md
+- document update script
+- do not fetch executable code remotely
+- preferably transform assets at build time
+- do not imply that the upstream authors endorse this extension
+
+SETTINGS
+Create an options page with:
+General
+Tree
+Search
+Icons
+Keyboard
+Pull requests
+Authentication
+Enterprise (only if supported)
+Privacy
+Diagnostics
+
+Feature settings must use typed defaults and schema versioning.
+
+MVP toggles:
+- sidebar enabled
+- sidebar width
+- reveal current file automatically
+- icon theme
+- compact rows
+- show hidden/dot files
+- PR changed-file tree
+- keyboard shortcuts
+- cache size / clear cache
+- optional token
+
+QUALITY-OF-LIFE FEATURES
+Implement only high-confidence, maintainable MVP features:
+- copy repository-relative path
+- copy permalink when a verifiable/native GitHub permalink is available
+- reveal current file in tree
+- quick file/path search
+- recent files within the current repository stored locally
+- optional native links to raw/blame/history when URL construction is verified
+- PR changed-file tree
+
+Each feature must be its own module with:
+- feature ID
+- default setting
+- route applicability predicate
+- mount()
+- dispose()/AbortSignal behavior
+- focused unit/integration tests
+
+Do not add dozens of brittle DOM tweaks merely to advertise feature count.
+
+ACCESSIBILITY
+Treat accessibility as a release criterion.
+
+Implement:
+- semantic tree/treeitem behavior where appropriate
+- aria-expanded
+- aria-selected where appropriate
+- roving tabindex or equally valid keyboard-focus model
+- ArrowUp/ArrowDown navigation
+- ArrowLeft collapse/parent navigation
+- ArrowRight expand/child navigation
+- Home/End
+- Enter/Space behavior where semantics require it
+- visible focus ring
+- screen-reader-friendly loading/error states
+- no information conveyed by color alone
+- prefers-reduced-motion support
+- sufficient contrast
+- 200% zoom usability
+- focus restoration when dialogs/search close
+
+Do not intercept GitHub shortcuts while the user is typing in an input/editor.
+
+THEMING
+Support GitHub light and dark modes automatically.
+Where stable, consume GitHub/Primer CSS variables.
+Provide resilient fallbacks owned by the extension.
+Do not copy proprietary CSS.
+
+If GitHub changes variables or markup, the extension should degrade gracefully rather
+than make text unreadable.
+
+PERFORMANCE
+Create a lightweight performance budget and document measurements.
+
+Targets:
+- no synchronous expensive traversal of the entire document on every mutation
+- debounce/coalesce mutation processing
+- one route lifecycle observer, not one global observer per feature
+- tree normalization O(n) for n entries
+- search index built incrementally or O(n) on tree load
+- no re-render of the complete tree for a single expanded node when avoidable
+- no API request caused by scroll
+- deduplicate API requests
+- cancel stale work after navigation
+- avoid loading icon SVGs over the network at runtime
+
+Add development diagnostics behind a disabled-by-default debug option.
+
+SECURITY
+Create docs/security.md with a threat model covering:
+- malicious GitHub repository names/file names
+- hostile HTML/text from repository data
+- token exfiltration
+- compromised page JavaScript
+- malicious Enterprise hostname input
+- XSS through filenames
+- unsafe innerHTML
+- URL-scheme injection
+- service-worker message spoofing
+- dependency/supply-chain risk
+- cache poisoning/cross-account leakage
+
+Rules:
+- use textContent rather than innerHTML for repository-controlled strings
+- sanitize/validate every URL before navigation
+- only permit expected HTTPS origins
+- never execute repository content
+- never use eval/new Function
+- keep extension CSP compatible with Chrome MV3 defaults
+- validate runtime message shapes
+- respond only to legitimate extension contexts
+- separate cache/account/host identities so private data cannot leak between accounts
+- clear credential-related state on token removal
+- redact secrets from errors
+
+PRIVACY
+Initial release:
+- no analytics
+- no ads
+- no tracking pixel
+- no telemetry service
+- no external crash-reporting service
+- no browsing-history collection
+- no remote configuration service
+
+Create PRIVACY.md stating precisely:
+- what is stored locally
+- what is sent to GitHub
+- when a token is used
+- whether any third party receives data
+- how to delete local data
+- how Enterprise host data is handled
+
+Ensure the Chrome Web Store privacy declarations match actual behavior exactly.
+
+TESTING
+
+UNIT TESTS:
+- route parsing
+- slash-containing branches
+- tree normalization
+- recursive-tree truncation transition
+- lazy subtree merge
+- search matching
+- icon resolution
+- rate-limit parsing
+- retries/backoff
+- storage migrations
+- cache eviction
+- message validation
+- URL validation
+- token redaction
+
+API FIXTURE TESTS:
+- complete recursive tree
+- truncated recursive tree
+- empty tree
+- submodule
+- symbolic/special tree entry if documented
+- paginated PR file responses
+- renamed PR file
+- deleted PR file
+- 401
+- 403
+- 404
+- 429 with Retry-After
+- rate-limit exhaustion
+- 500/502 retry scenario
+- malformed response
+
+ROUTE/LIFECYCLE TESTS:
+- repository root -> directory -> file
+- file -> different branch
+- browser back/forward
+- repository -> PR -> repository
+- repeated navigation 50 times produces one sidebar and no duplicated event handling
+- content subtree replacement
+- theme switch without reload
+- extension startup on an already-open GitHub file page
+
+E2E:
+Use Playwright Chromium.
+Prefer deterministic local GitHub-shaped fixtures for DOM/lifecycle tests.
+If live GitHub smoke tests are included, make them non-blocking and resilient.
+
+ACCESSIBILITY TESTS:
+- keyboard-only tree traversal
+- focus restoration
+- aria state correctness
+- reduced motion
+- dark/light contrast checks where practical
+
+SECURITY TESTS:
+- filename containing <script>
+- HTML entities in repo names
+- javascript: URL payload
+- malicious Enterprise host
+- cross-host token selection
+- logs never contain token
+- content script never receives raw token
+
+DO NOT place a real PAT in CI.
+
+REPOSITORY STRUCTURE
+Create approximately:
+
+src/
+  background/
+    service-worker.ts
+    api/
+    auth/
+    cache/
+  content/
+    bootstrap.ts
+    route-lifecycle.ts
+    github/
+    features/
+      repository-tree/
+      file-search/
+      reveal-current-file/
+      pull-request-tree/
+      copy-path/
+      permalink-actions/
+    ui/
+  icons/
+    resolver.ts
+    mappings/
+    themes/
+  options/
+  shared/
+tests/
+  unit/
+  fixtures/
+  integration/
+  e2e/
+scripts/
+public/
+docs/
+  architecture.md
+  api.md
+  permissions.md
+  security.md
+  clean-room.md
+  publishing.md
+.github/workflows/
+
+Also create:
+README.md
+LICENSE
+THIRD_PARTY_NOTICES.md
+PRIVACY.md
+SECURITY.md
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+CHANGELOG.md
+package.json
+package-lock.json
+tsconfig.json
+eslint config
+formatter config
+.gitignore
+
+LICENSE
+Choose a permissive license such as MIT unless an included dependency or asset creates
+an incompatible requirement. Do not claim a license is compatible without verifying
+the dependency/assets used.
+
+BUILD COMMANDS
+Provide working commands approximately equivalent to:
+npm ci
+npm run dev
+npm run build
+npm run typecheck
+npm run lint
+npm test
+npm run test:e2e
+npm run package
+
+"npm run build" must produce a load-unpacked MV3 directory.
+"npm run package" must create a Chrome Web Store-ready ZIP containing only runtime
+artifacts.
+
+DEVELOPMENT DOCUMENTATION
+README must explain:
+- what the extension does
+- screenshots placeholder/location
+- install dependencies
+- development build
+- load unpacked in Chrome
+- test
+- production build
+- package
+- permission rationale summary
+- authentication model
+- privacy model
+- contribution process
+- clean-room statement
+- third-party attribution
+
+docs/architecture.md must contain:
+- component diagram
+- route lifecycle
+- typed message flow
+- tree retrieval sequence
+- large-repo fallback sequence
+- cache design
+- token boundary
+- failure/degraded modes
+
+docs/clean-room.md must explicitly state:
+- project was implemented independently
+- competitor source was not copied
+- Octotree's public repository is historical/limited and modern Octotree is proprietary
+- competitor projects were used only as conceptual/product references unless an item
+  appears in THIRD_PARTY_NOTICES.md
+
+GITHUB ACTIONS
+Add CI on pull_request and push:
+- npm ci
+- formatting check
+- lint
+- typecheck
+- unit/integration tests
+- production build
+- package validation
+
+Add a release workflow that can:
+- run all checks
+- build production extension
+- generate ZIP
+- attach artifact to a GitHub release when triggered by a version tag
+
+Do not automate Chrome Web Store publication unless credentials and the official API
+workflow are deliberately configured later.
+
+DEPENDENCY HYGIENE
+Keep dependencies small.
+For every runtime dependency ask whether native browser APIs can replace it.
+Pin a lockfile.
+Enable Dependabot or equivalent GitHub-supported update automation.
+Do not execute downloaded remote code at extension runtime.
+Do not load scripts from CDNs.
+
+CHROME WEB STORE READINESS
+Create docs/publishing.md with a checklist covering:
+- final extension name
+- non-infringing icons/screenshots
+- single-purpose description
+- permission justification
+- privacy policy URL
+- data-use disclosures
+- token disclosure
+- support URL
+- homepage/source repository URL
+- version bump
+- production ZIP
+- no source maps containing secrets
+- no development-only hosts
+- no unnecessary permissions
+- third-party licenses
+- manual test on latest stable Chrome
+- review of Chrome Web Store policies
+- store screenshots and promotional assets
+- verify extension works while signed out of GitHub
+- verify extension works without a PAT on public repos
+- verify uninstall/reinstall behavior
+
+GITHUB PUBLICATION READINESS
+Add:
+- useful repository description
+- topics
+- license
+- contribution guide
+- security policy
+- issue templates
+- pull-request template
+- release notes process
+- CODEOWNERS placeholder only if useful
+- conventional or documented commit policy
+- badges only for workflows that actually exist
+
+ACCEPTANCE CRITERIA
+
+The project is NOT complete until all of these are true:
+
+1. Chrome loads the production directory as a valid Manifest V3 extension.
+2. Opening a public GitHub repository displays one and only one repository sidebar.
+3. The tree is built from documented GitHub API data, not by scraping every GitHub
+   directory page.
+4. A complete recursive Git tree renders correctly.
+5. truncated=true triggers verified lazy-directory behavior and never pretends that
+   the partial response is complete.
+6. A branch containing slashes resolves correctly in tests.
+7. Navigating GitHub without a full page reload remounts features correctly.
+8. Repeating navigation does not multiply observers/listeners/UI.
+9. File search works entirely locally on available tree data.
+10. Search clearly indicates incomplete coverage in lazy mode.
+11. Current file can be revealed in tree.
+12. Keyboard-only users can operate the tree.
+13. GitHub light/dark themes remain readable.
+14. PR changed-file hierarchy works with paginated fixture responses.
+15. Public repositories work without a token.
+16. Optional token remains confined to privileged extension storage/service-worker
+    logic.
+17. A content script cannot request or read the raw token through the normal message
+    protocol.
+18. Token is never logged.
+19. API rate limiting is handled without request storms.
+20. Settings survive service-worker termination/browser restart as expected.
+21. Cache is bounded and clearable.
+22. Unit/integration/e2e tests pass.
+23. npm run build succeeds from a clean npm ci.
+24. npm run package creates a Web Store-ready ZIP.
+25. manifest contains no unexplained permission.
+26. PRIVACY.md, SECURITY.md, THIRD_PARTY_NOTICES.md and clean-room documentation exist.
+27. No competitor branding/assets/source have been copied.
+28. All redistributed third-party assets have verified compatible licensing and
+    attribution.
+29. CI passes in GitHub Actions.
+30. README gives a new contributor enough information to build/test/load the extension.
+
+IMPLEMENTATION WORKFLOW
+Proceed autonomously and create actual working files, not pseudocode.
+
+Before coding:
+- inspect current official Chrome/GitHub documentation
+- write docs/architecture.md with assumptions
+- record each external API used
+- identify uncertain items
+
+Then:
+- scaffold project
+- implement typed models
+- implement storage/cache
+- implement service-worker API layer
+- implement route lifecycle
+- implement tree retrieval/model
+- implement sidebar UI
+- implement search
+- implement icon system
+- implement PR mode
+- implement settings
+- implement QOL modules
+- implement tests
+- add CI
+- produce production package
+- run all checks
+- fix failures
+
+At the end, output:
+- concise architecture summary
+- repository tree
+- implemented feature list
+- exact permissions and rationale
+- API endpoints actually used and links to the official docs that verified them
+- authentication/security summary
+- third-party dependencies/assets and licenses
+- commands run
+- tests and their results
+- build artifact path
+- known limitations
+- deferred features
+- Chrome Web Store publication checklist status
+
+QUALITY BAR
+Favor correctness, maintainability, security, accessibility and graceful degradation
+over feature count.
+
+When GitHub's current behavior differs from assumptions, update the adapter and tests;
+do not add brittle hard-coded selectors merely to make a single screenshot pass.
+
+If an implementation requirement conflicts with current Chrome or GitHub
+documentation, follow the official documentation and clearly explain the deviation.
+
+Never claim a feature works unless it is implemented and tested.
+
+Never invent an API.
+
+Never copy proprietary code.
