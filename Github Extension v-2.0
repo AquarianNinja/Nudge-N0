@@ -1,0 +1,456 @@
+# Build prompt: Repo Navigator for GitHub
+
+A clean-room Manifest V3 Chrome extension, built in phases by Claude Code.
+
+Read this whole file before you do anything. It is the complete specification for this project. Then start Phase 0 (section 11) and stop at GATE 1.
+
+## 1. Role and mission
+
+Work as a senior browser-extension engineer who also owns security, accessibility and release quality.
+
+Build an independent Manifest V3 Chrome extension that gives github.com an IDE-like repository navigator:
+
+- a resizable sidebar showing the repository's file tree, including very large repositories;
+- instant, local file and path search;
+- semantic file and folder icons;
+- a changed-files tree on pull requests;
+- a few navigation helpers: reveal current file, copy path, copy permalink, recent files, and raw/blame/history links.
+
+Single purpose (as the Chrome Web Store will see it): faster navigation of GitHub repositories and pull requests. Every feature must serve that purpose.
+
+Priorities, in order: correctness, security, accessibility, graceful degradation, then feature count. The extension augments GitHub and never takes it over. Real links stay real links, modifier-clicks and the back button behave natively, and if the extension fails, GitHub keeps working exactly as before.
+
+Working name: **Repo Navigator for GitHub**. Keep the name and every brand-like string in one module so renaming before publication is a one-line change.
+
+## 2. How to work in this session
+
+**Phases and gates.** Follow the phases in section 11 in order. Every phase ends with its exit checks. A GATE means: stop, summarize, and wait for my reply. Between gates, keep going without asking, except for the items under "Ask me first".
+
+**Session memory.** In Phase 0, create `CLAUDE.md` at the repository root, under about 100 lines. Never paste this brief into it. It holds: the mission in two sentences; the non-negotiable rules in condensed form (clean-room, token boundary, permission baseline, no remote code, verification protocol); the npm commands; where the docs live; a pointer to `docs/progress.md` for current status; and the path of this file as the full specification.
+
+**Progress ledger.** Keep `docs/progress.md` current: a phase status table, decisions (each linked to its ADR), deviations from this brief with reasons, unverified items, open questions, and the next step. Update it at the end of every phase and whenever you decide something.
+
+**Resuming.** After a compaction or in a new session, re-read `CLAUDE.md`, `docs/progress.md` and this brief's section for the current phase before continuing. Don't rely on memory of earlier turns. If the conversation is getting long at a phase boundary, tell me it is a good point to run `/compact` or start a fresh session.
+
+**Decisions.** Record each significant decision as a short ADR in `docs/adr/NNNN-title.md`: context, options considered, decision, consequences.
+
+**Git.** Run `git init` at the start of Phase 0. Commit in small steps with Conventional Commit messages, at least once per phase. Never push, add remotes, or create tags or releases unless I ask.
+
+**Verification discipline.** Something is done only when the command that proves it has run in this session and passed. Report the commands you ran and what they returned. Never write "tests pass" or "works" from expectation. Anything that can only be confirmed in a real Chrome window on live GitHub is marked **Needs manual check** and goes into `docs/manual-test-checklist.md` with exact steps.
+
+**Ask me first** before you:
+
+- add a runtime dependency (prefer native browser APIs; propose any candidate in a Phase 0 ADR, or stop and ask if the need appears later). Dev dependencies are fine; keep them few and list them in the ledger;
+- add any permission, host permission or `web_accessible_resources` entry beyond the baseline in section 8;
+- add or redistribute any third-party asset or data (icons, icon mappings, fonts, images);
+- deviate from this brief's architecture, scope or security model;
+- do anything that needs an account, a credential, or network access other than reading official documentation and installing npm packages and Playwright's browsers.
+
+**Never** push code, publish to the Chrome Web Store, put a real token or any other secret anywhere (repository, CI, fixtures, logs), or read competitor source (section 3).
+
+**Subagents.** You may hand documentation checks or test triage to subagents. The main session makes the decisions and writes the ledgers.
+
+**Context hygiene.** Generate large fixtures with scripts rather than pasting them. Don't print large files or JSON into the conversation; summarize long command output.
+
+## 3. Clean-room rules
+
+This product must be an independent work. Its specification is this brief plus official Chrome, GitHub and tool documentation. Nothing else is needed.
+
+1. Don't open, clone, download, search or read the source code, stylesheets, assets or bundles of Octotree, Gitako, Refined GitHub, OctoLinker, GitHub File Icons, Material Icons for GitHub, or any other GitHub-navigation extension. If such code reaches you incidentally (for example in a search result), don't use it, and note it in the ledger.
+2. Don't use those projects' names, logos or confusingly similar branding in the product. Naming them in `docs/clean-room.md` is fine.
+3. All UI text, CSS, layout and icons are original work created for this repository.
+4. Third-party code enters only as declared npm dependencies whose licenses you have checked, each recorded in `THIRD_PARTY_NOTICES.md` (package, version, license, copyright line).
+5. Test page fixtures are minimal synthetic HTML written for this repository. They mimic only the structure the DOM adapter relies on and are never saved copies of GitHub's pages.
+6. The only planned third-party asset is an optional Material-style icon theme from the MIT-licensed `vscode-material-icon-theme` project. It is deferred (section 5.2) and needs my approval. If approved: pin the upstream version or commit, keep its copyright and license notices, transform assets at build time, fetch nothing at runtime, and imply no endorsement.
+
+## 4. Source of truth and verification
+
+- Before you use any GitHub REST endpoint, Chrome extension API, manifest key, permission, or Playwright extension-testing feature, read its current official documentation (docs.github.com, developer.chrome.com, playwright.dev, and your build tool's docs).
+- Record what you verified. GitHub endpoints go in `docs/api.md`: method and path, purpose, doc URL, date checked, parameters and pagination you rely on, documented limits, minimum fine-grained token permission, and documented error statuses. Chrome APIs and permissions go in `docs/permissions.md` with their doc URLs.
+- If you can't verify something, don't guess. Put it behind an adapter with a documented TODO, or leave the feature out, and list it as Unverified in the ledger.
+- Never invent endpoints, Chrome APIs, GitHub page events, URL formats or permission names.
+- If official documentation contradicts this brief, follow the documentation and log the deviation.
+- GitHub's page markup, anchors, CSS variables and custom events are not a documented contract. Touch them only through the DOM adapter (section 6.3), always with a fallback and a fixture test. When GitHub behaves differently from your assumptions, update the adapter and its tests; don't add a brittle selector to make one screenshot pass.
+
+## 5. Scope
+
+### 5.1 MVP: build this
+
+- On-page repository sidebar: open/collapse, resizable, width and open state remembered.
+- File tree built from documented GitHub API data: one recursive load for normal repositories, folder-by-folder lazy loading when GitHub truncates the response.
+- Branch, tag and commit awareness, including branch names that contain `/`.
+- Current-file highlight, an auto-reveal option and a manual "reveal current file" action.
+- Local fuzzy file and path search with keyboard navigation and honest coverage reporting.
+- Full keyboard operation with correct ARIA tree semantics.
+- Public repositories without a token; private repositories with an optional user-supplied fine-grained personal access token (PAT).
+- GitHub light, dark and high-contrast themes followed automatically.
+- One original lightweight icon theme behind an `IconResolver`.
+- Pull-request changed-files tree.
+- Helpers: copy repository-relative path, copy permalink, recent files per repository, raw/blame/history links where the URL form is verified.
+- Options page; bounded, clearable cache.
+- Reliable behavior across GitHub's client-side navigation and full page loads.
+- Stretch, only after every acceptance criterion passes: an optional "hide generated/vendor paths" filter, off by default.
+
+### 5.2 Deferred: don't build, but keep the design open to them
+
+GitHub Enterprise hosts (the API client is host-parameterized from day one, see 7.5); the optional Material icon theme; PR review filters and "unreviewed files" state; import/dependency link navigation; bookmarks; command palette; multi-repository history; symbol search; user-defined ignore patterns; non-GitHub hosts; Chrome side-panel mode; left/right sidebar placement.
+
+### 5.3 Non-goals
+
+Recreating GitHub's file viewer or diff viewer; building the tree by scraping GitHub directory pages; analytics, telemetry, crash reporting, ads or remote configuration; OAuth or GitHub App flows; replacing GitHub's layout; piling up small DOM tweaks to inflate the feature count.
+
+## 6. Architecture
+
+### 6.1 Components
+
+```text
+github.com page
+  └─ Content script  (never holds credentials)
+       RouteLifecycleManager · FeatureRegistry · GitHub DOM adapter
+       Sidebar UI · Tree renderer · Search · Feature modules
+            │  typed, runtime-validated chrome.runtime messages
+            ▼
+MV3 service worker  (owns credentials and every GitHub API call)
+       GitHubApiClient · Auth policy · Request coalescer · Concurrency limiter
+       Rate-limit controller · Tree cache coordinator · API-origin allowlist
+            │
+            └─ https://api.github.com   (Enterprise origins later, user-approved only)
+
+Options page
+       General · Tree · Search · Icons · Keyboard · Pull requests
+       Authentication · Privacy · Diagnostics
+```
+
+### 6.2 Responsibilities
+
+- **Content script:** identify supported routes, read the page context it needs, observe navigation and DOM replacement, mount and unmount UI, and message the service worker. It never holds or requests the token.
+- **Service worker:** all GitHub requests, auth headers, the API-origin allowlist, coalescing, concurrency limits, rate-limit handling, cache coordination and message validation. Chrome can terminate it at any moment, so correctness never depends on in-memory state; in-memory maps are only an optimization, such as request coalescing.
+- **Options page:** settings UI, and the only place a token is entered or removed.
+
+### 6.3 Content runtime
+
+`RouteLifecycleManager` must:
+
+- run on the initial page, including when the extension starts on an already-open GitHub page;
+- normalize the URL and page context into a `RouteContext` with a stable route key;
+- detect navigation from redundant signals (`popstate`, `hashchange`, the Navigation API's events if a test shows they fire for GitHub's client-side navigations in a content script, and one debounced, narrowly scoped `MutationObserver`), re-checking `location.href` whenever any of them fires. GitHub's own navigation events are optional accelerators only;
+- remount only when the route key changes, disposing old features (through `AbortSignal` or disposables) before mounting new ones;
+- guarantee one sidebar, one set of listeners and one lifecycle observer no matter how many navigations happen;
+- survive back/forward navigation and GitHub replacing large parts of the page.
+
+**FeatureRegistry:** every feature module declares an `id`, a default setting, `isApplicable(route)`, and `mount(context)`, where the context carries an `AbortSignal`, plus cleanup. Features never install their own global observers.
+
+**GitHub DOM adapter:** the only module that knows GitHub selectors or page attributes. Every lookup has a fallback and returns "unknown" rather than throwing. No monkey-patching of page JavaScript and no page-world script injection unless an ADR documents why it is unavoidable.
+
+**Orphaned content scripts:** when the extension is reloaded or updated, scripts already running in open tabs lose their connection to the extension. Detect that, remove their UI cleanly, and make sure a newly injected instance never produces a second sidebar.
+
+### 6.4 Message protocol
+
+- One typed request/response union in `src/shared/messages.ts`, for example `RESOLVE_REF`, `GET_REPOSITORY_TREE`, `GET_DIRECTORY_TREE`, `GET_PULL_REQUEST_FILES`, `GET_STATUS` (rate-limit state and "token configured: yes/no" only) and `CLEAR_CACHE`.
+- Validate every message at runtime on both sides. The service worker accepts messages only from this extension's own contexts (check the sender) and rejects unknown types.
+- Responses are `Result` values that use the error taxonomy in 7.3. No exception crosses the boundary, and no response ever contains a credential.
+- Content scripts discard responses for a route that is no longer current, and retry once if the worker restarted mid-request.
+
+### 6.5 Storage and cache
+
+- **Settings:** typed defaults, a `schemaVersion` and migrations; changes apply live in open tabs without a reload. Which storage area holds them follows the ADR in 6.6. Never use `storage.sync` for anything credential-related.
+- **Tree cache:** IndexedDB in the extension's origin, behind a mockable `TreeCache` interface. Key tree data by content (`host + owner + repo + treeSha + schemaVersion`) and keep a separate small `ref → commit/tree SHA` map with timestamps and a short freshness window. Provide a configurable size budget, LRU-style eviction, "clear all", per-repository clearing, schema migration, and transactional writes so a terminated worker can't leave a corrupt entry.
+- **Partitioning:** separate cached data by host and by credential. When a token is saved, generate a random credential-slot ID, store it with every entry fetched using that token, and purge those entries when the token is removed or replaced. Never derive an identifier from the token itself.
+
+### 6.6 Token boundary
+
+The token is entered only in the options page, read only by the service worker, and sent only to the configured GitHub API origin as an `Authorization` header.
+
+**Resolve this in Phase 0 and record it as an ADR.** `chrome.storage.local` is readable from content scripts by default, and current Chrome documentation describes `setAccessLevel()` for restricting a storage area to trusted contexts (verify both). Restricting the area that holds settings would also hide the settings from content scripts, so choose deliberately, for example:
+
+- (a) restrict `storage.local` to trusted contexts and serve settings to content scripts through messages; or
+- (b) keep settings in `storage.local` and keep the token in the extension origin's IndexedDB, which content scripts can't reach because their IndexedDB belongs to the page's origin.
+
+If your choice depends on an API added in a particular Chrome version, set `minimum_chrome_version` to match. Add a test proving a content-script context cannot read the token.
+
+The token never appears in the DOM, URLs or query strings, page events (`CustomEvent`, `postMessage`), the page's storage, logs, error messages, diagnostics, source maps or fixtures. Every diagnostic helper redacts `Authorization`.
+
+### 6.7 Source layout (approximate)
+
+```text
+src/
+  background/  service-worker.ts · api/ (github-client, rate-limit, request-coalescer) · auth/ · cache/
+  content/     bootstrap.ts · route-lifecycle.ts · github/ (route-parser, dom-adapter, navigation)
+               features/ (repository-tree, file-search, reveal-current-file, pull-request-tree,
+                          copy-path, permalink-actions, recent-files) · ui/
+  icons/       resolver.ts · mappings/ · themes/
+  options/
+  shared/      messages.ts · models.ts · settings.ts · errors.ts · result.ts
+  manifest.ts
+tests/         unit/ · fixtures/ · integration/ · e2e/
+scripts/       fixture generators, package verification
+public/icons/
+docs/          architecture · api · permissions · security · performance · clean-room · publishing
+               progress · acceptance · manual-test-checklist · adr/
+.github/       workflows/ · ISSUE_TEMPLATE/ · pull_request_template.md · dependabot.yml
+```
+
+## 7. Functional requirements
+
+### 7.1 Routes and refs
+
+Supported: repository root, directory (`tree`), file (`blob`), commit pages where a tree makes sense, and pull-request pages.
+
+Branch and tag names can contain `/`, so a path like `/tree/feature/foo/src/app.ts` can't be split by position. Resolve refs in this order:
+
+1. Ref information the page itself exposes, if Phase 0 finds a stable source (opportunistic, through the DOM adapter).
+2. Documented API resolution, kept within budget. Unauthenticated budgets are small (GitHub documented 60 requests per hour per IP when this brief was researched; read live values from response headers). Prefer a single request that lists refs matching a prefix, if the docs confirm such an endpoint, and choose the longest ref that matches the path at a segment boundary, rather than one request per candidate.
+3. Cache resolutions per repository.
+4. If it is still ambiguous, show a non-blocking "couldn't determine the branch" state. Never guess, and never fall back to a hard-coded `main` or `master`; take the default branch from repository metadata when the route has no ref.
+
+Then resolve ref → commit SHA → root tree SHA through documented endpoints.
+
+Tests cover `feature/foo`, `release/2026/q4`, tags, full and abbreviated commit SHAs, a ref that looks like a path, a path segment that looks like a ref, and percent-encoded characters.
+
+### 7.2 Tree loading
+
+**Normal repositories:** ref → root tree SHA → one recursive Git Trees request → normalize in O(n) into an in-memory index.
+
+**Large repositories:** GitHub caps recursive tree responses (100,000 entries and 7 MB when this brief was researched; confirm in the docs) and sets `truncated: true` when it cuts one short. When that happens:
+
+1. switch that tree to lazy mode and say so in the UI;
+2. never present the truncated payload as complete. Load each directory, starting with the root, through a non-recursive request for its tree SHA when it is expanded;
+3. cache every loaded subtree by its tree SHA, so identical subtrees are reused;
+4. show loading, error and retry states per folder.
+
+Represent files, directories, submodules and symlinks the way the Git Trees docs describe them (verify the type and mode values). Read `.gitmodules` only when a submodule's target URL is actually needed. Ordering is deterministic (folders first, then case-insensitive natural name order) and documented. Hidden/dot files follow the user setting.
+
+### 7.3 Errors and rate limits
+
+- Model rate-limit state from the documented response headers. Anything shown to the user comes from headers, never from hard-coded limits.
+- On `403` or `429`: honor `Retry-After` when present, otherwise the documented reset information; pause that host's queue; use bounded exponential backoff with jitter only where the docs allow retrying; show a calm UI status instead of retrying in a loop.
+- Coalesce identical in-flight requests, cap concurrency, never poll, never call the API because the user scrolled, and drop stale work after navigation.
+- Evaluate documented conditional requests (`ETag` / `If-None-Match`) for ref resolution, and check how the docs say `304` responses count against limits.
+- Fail closed on private data: a `404` can mean "no access", so the message is "This repository may require authentication or additional token access", never "This repository doesn't exist".
+- Shared error taxonomy: `auth_required`, `forbidden`, `not_found_or_no_access`, `rate_limited` (with reset time), `conflict` (for example an empty repository; use whatever status the docs specify), `validation`, `server`, `network`, `malformed_response`.
+
+### 7.4 Authentication
+
+- Public repositories work without a token.
+- The options page accepts an optional fine-grained PAT and explains in plain words that it is a credential, optional for public repositories, needed for private repositories or a larger request allowance, stored only on this device, and how to delete it.
+- `docs/api.md` lists the minimum read-only permission each endpoint needs (verified). The options page tells users exactly those permissions and links GitHub's official fine-grained token guide.
+- Validate a newly entered token with one cheap documented request, without logging or echoing it.
+- Deleting the token clears credential-scoped cache entries and status.
+- No OAuth or GitHub App flow and no client secrets. Describe a possible future GitHub App design in `docs/architecture.md` as future work only.
+
+### 7.5 GitHub Enterprise: deferred, design notes only
+
+Build the API client with a per-host base URL and per-host credentials now, so Enterprise can be added later without a rewrite. When it is built (only after my approval): the user adds an HTTPS origin; normalize and validate it (reject non-HTTPS except localhost test fixtures); request the optional host permission for that exact origin from the options page in response to a user gesture; take the REST base path from current GitHub Enterprise Server docs; never send one host's credentials to another; and make removal revoke the permission and purge that host's data. Injecting the content script on a user-added host will need runtime content-script registration. Check which API and permission that requires; that is the point at which `scripting` becomes justified and documented.
+
+### 7.6 Sidebar and tree UI
+
+- Render inside a shadow root so GitHub's CSS and the extension's CSS can't collide.
+- Dock without covering GitHub's controls (test the technique on several page types and at narrow widths); resizable; width and open state persisted.
+- Expanded folders and scroll position persist per repository and ref across full page loads, because a file click may cause a full navigation.
+- Rows are real anchors with real GitHub URLs. A plain click navigates normally, and it must work whether GitHub performs a client-side navigation or a full load. Cmd/Ctrl-click, Shift-click and middle-click stay browser-native.
+- The header shows the repository and the resolved ref, plus unobtrusive indicators for lazy mode, rate limits and auth status.
+- Current file highlighted; "reveal current file" action; optional auto-reveal.
+- Loading, empty, error-with-retry and partial-coverage states are visible and announced to screen readers.
+- Expanding one folder never re-renders the whole tree. Virtualize rows if measurement shows full DOM rendering is too slow (expect to need it for 100,000-entry trees), and record the measurement either way.
+- Nothing repository-controlled is inserted with `innerHTML`.
+
+### 7.7 Domain model
+
+Normalized types such as `RepositoryIdentity`, `ResolvedRef`, `TreeEntry`, `TreeNode`, `DirectoryNode`, `FileNode`, `SubmoduleNode`, `PullRequestFile` and `RouteContext`. Keep API DTOs, domain types and view models separate.
+
+### 7.8 Search
+
+- Local fuzzy matching over file names and paths in the loaded tree. Nothing is sent anywhere.
+- A sticky search field in the sidebar and a compact palette, opened with a configurable shortcut. Arrow keys and Enter select; Escape closes and returns focus to where it was.
+- Matched characters are highlighted with text nodes or `<mark>` elements that screen readers can read.
+- The index is built in O(n) on load and extended incrementally as lazy folders load.
+- In lazy mode, state coverage plainly (for example "Searching 42 loaded folders, not the whole repository"). Never imply complete results from incomplete data.
+- Target: results update within about 50 ms per keystroke on a 100,000-path synthetic tree on a typical laptop. Measure and record it.
+
+### 7.9 Pull requests
+
+- Changed files come from the documented pull-request files endpoint, following pagination to the end.
+- Show a directory hierarchy with each file's status (added, modified, removed, renamed with its previous path), per-file additions and deletions, and folder totals.
+- If the docs state a maximum number of files the endpoint returns, show a partial-coverage notice when a PR exceeds it.
+- Clicking a file opens that file's native diff. The anchor format of GitHub's diff page is page behavior, not API: keep it in the DOM adapter with a fallback (for example, open the PR's files view) and a fixture test.
+- No invented "reviewed" state, no custom diff rendering, and no polling. Refresh on navigation or through a manual refresh control.
+
+### 7.10 Icons
+
+- `IconResolver` is a pure function. Inputs: basename, extension, full relative path, `isDirectory`, known config file names, optional parent-directory context. Output: a semantic icon key. It knows nothing about GitHub's DOM.
+- A renderer maps keys to the active theme's assets.
+- Ship one original lightweight theme drawn for this repository: folders (closed and open, plus a few special folders such as `.github`, `src`, `test`, `docs`), a generic file, and the common families: major programming languages, web, data and config formats, docs, images, archives, lockfiles, licenses, readmes, tests, CI and containers.
+- Bundle icons into the extension (for example SVG built from in-code data with DOM APIs). Never fetch icons over the network, and avoid `web_accessible_resources` (needing it is an "Ask me first" item).
+- Icons are decorative (`aria-hidden="true"`) unless they carry information the text doesn't. Colors keep sufficient contrast in every theme.
+
+### 7.11 Options page
+
+Sections: General, Tree, Search, Icons, Keyboard, Pull requests, Authentication, Privacy, Diagnostics. MVP settings: sidebar enabled; sidebar width; auto-reveal current file; icon theme; compact rows; show hidden/dot files; PR changed-files tree; keyboard shortcuts; cache size and "Clear cache"; optional token; debug diagnostics (off by default, local console only, redacted).
+
+### 7.12 Feature modules
+
+Each is its own module with an ID, default setting, applicability predicate, mount and cleanup, and focused tests:
+
+- reveal current file;
+- copy repository-relative path;
+- copy permalink: a blob URL pinned to the resolved commit SHA (verify the URL form);
+- open raw, blame or history views on GitHub, only for URL forms you verified;
+- recent files per repository (local, bounded, clearable);
+- PR changed-files tree.
+
+Clipboard writes use `navigator.clipboard` inside a user gesture (no clipboard permission) and announce success or failure through an `aria-live` region.
+
+### 7.13 Keyboard
+
+GitHub has its own single-key shortcuts: check GitHub's shortcut documentation and avoid collisions. Default to modifier-based shortcuts, make them configurable, and never act on a shortcut while focus is in an input, textarea, contenteditable region or code editor. Choose between page-level key handling and the manifest `commands` key in an ADR.
+
+### 7.14 Accessibility (a release criterion)
+
+- ARIA `tree`/`treeitem` semantics with `aria-expanded`, `aria-selected` where appropriate, and `aria-level`, `aria-setsize` and `aria-posinset` on every rendered item (required once rows are virtualized).
+- Roving tabindex or an equally valid focus model. ArrowUp/ArrowDown move; ArrowRight expands or moves to the first child; ArrowLeft collapses or moves to the parent; Home/End; Enter activates; type-ahead.
+- Visible focus ring; selection never shown by color alone; sufficient contrast in every theme; usable at 200% zoom; `prefers-reduced-motion` respected; focus restored when search or dialogs close; loading and error states announced.
+- Automated checks (for example axe in Playwright) plus keyboard-only E2E tests.
+
+### 7.15 Theming
+
+GitHub's active theme can differ from the operating system's, so `prefers-color-scheme` alone is not enough. Consume GitHub/Primer CSS custom properties where they exist (custom properties inherit into the shadow root) with fallbacks the extension owns, and follow theme switches without a reload. If GitHub renames its variables, text must stay readable.
+
+### 7.16 Performance
+
+Record measured numbers in `docs/performance.md`: normalize-and-index time for a 100,000-entry synthetic tree, first sidebar render, folder-expand latency, search latency per keystroke, and content-script bundle size. Rules: one debounced, scoped lifecycle observer; no full-document traversal per mutation; DOM reads and writes batched to avoid layout thrashing; O(n) normalization; no full-tree re-render for one expansion; no request on scroll; stale work cancelled after navigation; no network icon loads.
+
+### 7.17 Security
+
+`docs/security.md` holds a threat model covering hostile repository and file names and contents, XSS through file names, unsafe `innerHTML`, URL-scheme injection (`javascript:` and similar), token exfiltration, compromised page JavaScript, spoofed messages, malicious Enterprise host input, cache poisoning and cross-account leakage, and dependency or supply-chain risk.
+
+Rules: use `textContent` for repository-controlled strings; build URLs from validated parts and encode each path segment (spaces, `#`, `?`, `%`, Unicode, leading dots); navigate only to expected HTTPS origins; never execute repository content; no `eval` or `new Function`; keep Chrome's default MV3 content security policy; validate message shapes and senders; separate cache and credentials by host and credential slot; clear credential state on token removal; redact secrets from errors; apply every token rule in 6.6.
+
+### 7.18 Privacy
+
+The first release has no analytics, ads, tracking, telemetry, crash reporting, browsing-history collection or remote configuration. `PRIVACY.md` states exactly what is stored locally, what is sent to GitHub and when the token is used, that no third party receives data, how to delete local data, and how Enterprise host data will be handled once supported. Chrome Web Store disclosures must match actual behavior.
+
+## 8. Manifest and permissions
+
+Baseline:
+
+- `permissions`: `storage`
+- `host_permissions`: `https://api.github.com/*`, only if the docs and a test show the service worker needs it for authenticated requests; record the reasoning either way
+- a content script matching `https://github.com/*`
+- an MV3 module service worker and an options page
+
+Not allowed unless a shipped feature proves the need and I approve: `tabs`, `history`, `cookies`, `webRequest`, `downloads`, `clipboardRead`, `clipboardWrite`, `scripting`, `<all_urls>`, broad optional host patterns, `web_accessible_resources`.
+
+`docs/permissions.md` holds a table (permission, the feature that needs it, why a narrower alternative isn't enough, doc URL). `verify:package` (section 9) fails if the manifest contains anything the table doesn't explain.
+
+## 9. Tooling, repository and release
+
+- TypeScript in strict mode, ESM, a Node LTS version pinned in `.nvmrc`, `engines` and CI, and npm with a committed lockfile.
+- Build tool: Vite, Rollup or esbuild, chosen in an ADR (the fewest moving parts that cleanly produce MV3 output). `npm run build` writes `dist/`, which Chrome can load unpacked. The manifest is generated from `src/manifest.ts` with the version taken from `package.json`. Production builds contain no test hooks, localhost hosts, remote code or inline source maps.
+- ESLint, Prettier, Vitest and Playwright.
+- Scripts: `dev`, `build`, `typecheck`, `lint`, `format:check`, `test`, `test:e2e`, `package`, `verify:package`. `package` creates a Chrome Web Store ZIP containing runtime files only. `verify:package` checks the ZIP and its manifest against `docs/permissions.md`, and fails on localhost or development hosts, test-only flags, or anything matching GitHub token patterns (for example the `ghp_` and `github_pat_` prefixes).
+- CI (GitHub Actions) on push and pull request: `npm ci`, format check, lint, typecheck, unit and integration tests, build, package verification and Playwright E2E. A release workflow on version tags runs every check, builds, and attaches the ZIP to a GitHub Release. Dependabot for npm and Actions. No Chrome Web Store publishing automation and no secrets in workflows.
+- Repository files: `README.md`, `LICENSE` (MIT unless a dependency requires otherwise; verify), `THIRD_PARTY_NOTICES.md`, `PRIVACY.md`, `SECURITY.md`, `CONTRIBUTING.md` (including the commit convention), `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, issue and PR templates, `.gitignore`, and formatter/editor config. Badges only for workflows that exist.
+- `README.md`: what the extension does, a screenshots placeholder, install, development build, loading unpacked, tests, production build, packaging, a permissions summary, the auth and privacy models, how to contribute, the clean-room statement and third-party attribution.
+- `docs/architecture.md`: component diagram, route lifecycle, message flow, tree retrieval sequence, large-repository fallback sequence, cache design, token boundary, failure and degraded modes, and future GitHub App notes.
+- `docs/clean-room.md`: the project was implemented independently from a written specification and official documentation; no competitor source, assets or branding were consulted or used; Octotree's public repository is old, limited source and the current Octotree is proprietary; anything third-party appears in `THIRD_PARTY_NOTICES.md`.
+- `docs/publishing.md`, a Chrome Web Store checklist: final name; original icons and screenshots; single-purpose description; permission justifications; privacy policy URL; data-use disclosures including token handling; support, homepage and source URLs; version bump; production ZIP; no secrets in source maps; no development hosts; no unnecessary permissions; third-party licenses; manual test on the latest stable Chrome; policy review; store assets; works while signed out of GitHub; works without a token on public repositories; uninstall/reinstall check; no wording or imagery implying affiliation with GitHub; a suggested GitHub repository description and topics.
+
+## 10. Testing
+
+- **Unit:** route parsing; slash-containing refs; ref resolution; tree normalization; truncated-to-lazy transition; lazy subtree merging; search matching; icon resolution; rate-limit header parsing; retry and backoff; settings migrations; cache eviction; message validation; URL building and validation; token redaction.
+- **API fixtures:** complete recursive tree; truncated tree; empty repository; submodule; symlink (if documented); paginated PR files; renamed and removed PR files; 401; 403; 404; 429 with `Retry-After`; exhausted primary limit; 500/502 followed by success; malformed JSON.
+- **Lifecycle:** root → directory → file; file → another branch; back/forward; repository → PR → repository; 50 navigations leave one sidebar and no duplicated handlers; large subtree replacement; theme switch without reload; startup on an already-open file page; extension reload with a tab open (the orphaned script cleans up).
+- **E2E:** Playwright with Chromium and the built extension loaded the way Playwright's extension docs describe (verify headless support; use a virtual display in CI if needed). Evaluate this deterministic setup in Phase 0: intercept `https://github.com/*` page requests and serve synthetic fixture pages, so the production content-script match applies unchanged; point the service worker at a local mock API through a test-only build flag that `verify:package` proves absent from production builds. If interception doesn't work with the extension loaded, use a test-only manifest variant and a local fixture server instead, equally stripped and verified. Generate large synthetic trees (100,000+ entries) with a script.
+- **Accessibility:** keyboard-only traversal, focus restoration, ARIA state, reduced motion, and contrast where practical.
+- **Security:** a file name containing `<script>`; HTML entities in repository names; a `javascript:` URL payload; cross-host token selection (against the Enterprise design); logs and diagnostics never contain the token; a content-script context cannot read the token; spoofed messages are rejected.
+- **Live GitHub:** optional smoke tests only. They are unauthenticated, rate-limit aware, and never required in CI. No real token in CI, ever.
+
+## 11. Phase plan and gates
+
+Every phase ends with `npm run typecheck`, `npm run lint`, `npm test` and (from Phase 1 on) `npm run test:e2e` passing, the ledger updated, a commit, and a five-line summary to me: what was built, commands run and their results, decisions made, anything unverified, and what's next.
+
+**Phase 0: Verify and plan (documentation only, no application code)**
+
+1. `git init`; create `CLAUDE.md`, `docs/progress.md` and `docs/adr/`.
+2. Verify every API, permission and testing technique the MVP needs (section 4). Write `docs/api.md` and a first `docs/permissions.md`.
+3. Write ADRs for: build tool; UI approach (plain DOM or a small library, justified by measured benefit); token storage (6.6); ref resolution (7.1); virtualization; icon delivery; shortcut mechanism (7.13); E2E fixture strategy (section 10).
+4. Write `docs/architecture.md`, including assumptions and unverified items.
+5. Write `docs/acceptance.md`: one row per criterion in section 12, with columns for how it will be verified, evidence, and status (Pass / Fail / Needs manual check).
+6. Commit.
+
+**GATE 1.** Stop and give me: each decision with a one-line reason, the unverified items, any deviations from this brief, anything in this brief you would change and why, and the phase plan. Wait for my approval.
+
+**Phase 1: Scaffold.** Project skeleton, strict TypeScript, build to `dist/`, manifest generation, lint/format/test setup, CI workflow, `LICENSE`, README skeleton, Dependabot. Exit: every script runs clean after `npm ci`, and a Playwright smoke test loads `dist/` and sees the service worker register.
+
+**Phase 2: Shared core.** Domain types, settings schema and migrations, message protocol and validators, error taxonomy, storage abstractions, `TreeCache`, and the token store chosen in the ADR. Exit: unit tests for all of them pass.
+
+**Phase 3: Service worker and API client.** Host-parameterized client, auth policy, coalescing, concurrency limits, rate-limit handling, error mapping, redaction, ref resolution, recursive and lazy tree retrieval, PR files with pagination, and message handlers with sender checks. Exit: every API fixture scenario in section 10 passes.
+
+**Phase 4: Content runtime.** Route parser, `RouteLifecycleManager`, `FeatureRegistry`, DOM adapter, orphan handling. Exit: lifecycle tests pass, including the 50-navigation test.
+
+**Phase 5: Sidebar, tree and icons.** Docking, resizing, persistence, rendering and virtualization, the ARIA keyboard model, all UI states, current-file reveal, theming, the original icon theme and `IconResolver`. Exit: unit, E2E and accessibility tests pass; performance numbers recorded; `docs/manual-test-checklist.md` written.
+
+**GATE 2.** Stop. Ask me to load `dist/` unpacked in Chrome and run the manual checklist on real repositories: a small public one, a very large public one (suggest candidates), a private one with a token if I have one, and one with a slash-named branch. Wait for my findings and fix what I report before continuing.
+
+**Phase 6: Search** (7.8).
+
+**Phase 7: Pull-request changed-files tree** (7.9).
+
+**Phase 8: Options page and feature modules** (7.11 to 7.13).
+
+**Phase 9: Hardening and release readiness.** Security tests and the threat model, privacy documents, the final permissions table, every document in section 9, the release workflow, `package` and `verify:package`, and `docs/acceptance.md` filled with evidence. Build the stretch filter only if everything else passes.
+
+**Final:** the report in section 13.
+
+## 12. Acceptance criteria
+
+The project is complete only when each of these is Pass, or is explicitly marked Needs manual check with steps in the checklist.
+
+1. Chrome loads the production directory as a valid Manifest V3 extension.
+2. A public GitHub repository shows exactly one repository sidebar.
+3. The tree comes from documented GitHub API data, not from scraping GitHub directory pages.
+4. A complete recursive tree renders correctly.
+5. `truncated: true` triggers lazy directory loading, and partial data is never presented as complete.
+6. A branch whose name contains slashes resolves correctly in tests.
+7. Navigating GitHub without a full reload remounts features correctly.
+8. Repeated navigation doesn't multiply observers, listeners or UI.
+9. File search runs entirely locally on the available tree data.
+10. Search clearly reports incomplete coverage in lazy mode.
+11. The current file can be revealed in the tree.
+12. Keyboard-only users can operate the tree.
+13. GitHub's light and dark themes remain readable.
+14. The PR changed-files hierarchy works with paginated fixture responses.
+15. Public repositories work without a token.
+16. The token stays confined to privileged extension storage and service-worker logic.
+17. A content script cannot obtain the raw token, either through the message protocol or through any storage it can read.
+18. The token is never logged.
+19. Rate limiting is handled without request storms.
+20. Settings survive service-worker termination and browser restart.
+21. The cache is bounded and clearable.
+22. Unit, integration and E2E tests pass.
+23. `npm run build` succeeds from a clean `npm ci`.
+24. `npm run package` produces a Chrome Web Store-ready ZIP.
+25. The manifest contains no unexplained permission.
+26. `PRIVACY.md`, `SECURITY.md`, `THIRD_PARTY_NOTICES.md` and `docs/clean-room.md` exist and are accurate.
+27. No competitor branding, assets or source were copied.
+28. All redistributed third-party material has verified compatible licensing and attribution.
+29. CI passes in GitHub Actions. (Needs manual check until I push the repository; run the same steps locally meanwhile.)
+30. The README lets a new contributor build, test and load the extension.
+
+## 13. Final report
+
+When everything is done, give me: a concise architecture summary; the repository tree; implemented features; exact permissions with rationale; the GitHub endpoints used, with the official doc links that verified them; the authentication and security summary; third-party dependencies and assets with licenses; the commands you ran; tests and their results; the build artifact path; known limitations; deferred features; Chrome Web Store checklist status; and the acceptance table with evidence.
+
+Never claim a feature works unless it is implemented and tested.
+
+## 14. Optional accelerators
+
+If skills or commands with these names are available in this session, use them at the points shown. If they aren't, follow this brief's own steps. Don't install anything for this section.
+
+- `ecc:tdd-workflow` or `superpowers:test-driven-development`: while implementing Phases 2 to 8.
+- `ecc:e2e-testing`: Playwright structure and flaky-test handling.
+- `ecc:security-review`: in Phases 3 and 9.
+- `ecc:verification-loop` or `superpowers:verification-before-completion`: at every phase exit.
+- `ecc:architecture-decision-records`: for the ADRs.
+- `interfaces:better-accessibility`: the accessibility passes in Phases 5 and 9.
+- `ecc:save-session` and `ecc:resume-session`: at gates and phase boundaries.
