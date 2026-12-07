@@ -28,3 +28,8 @@ One line per key module: `path` · purpose and main exports. Update it in the st
 - `src/background/api/request-coalescer.ts` · identical in-flight requests share one fetch
 - `src/background/api/concurrency-limiter.ts` · bounded concurrent request queue
 - `src/background/api/redact.ts` · redactText/redactHeaders/redactError for every log and diagnostic path
+- `src/background/data/normalize.ts` · Git Trees DTO → domain normalization, folders-first natural ordering, truncated→lazy TreeResponse
+- `src/background/data/ref-resolver.ts` · D5 resolution: candidate prefixes, matching-refs heads/tags, segment-boundary matching, tag peel, SHA refs, default-branch fallback, ref cache
+- `src/background/data/tree-loader.ts` · recursive root tree + non-recursive directory loads, tree-cache integration
+- `src/background/data/pr-files.ts` · PR files pagination with documented 3000 max → truncated flag
+- `scripts/gen-tree-fixture.mjs` · writes 100k-entry complete + truncated tree fixtures to tests/fixtures/generated/ (git-ignored)

@@ -1,4 +1,4 @@
-import type { TreeResponse } from "../../shared/models.js";
+import type { ResolvedRef, TreeResponse } from "../../shared/models.js";
 
 export const CACHE_DB_VERSION = 1;
 export const CACHE_SCHEMA_VERSION = 1;
@@ -30,6 +30,8 @@ export interface RefCacheRecord {
   owner: string;
   repo: string;
   refName: string;
+  kind: ResolvedRef["kind"];
+  name: string;
   commitSha: string;
   treeSha: string;
   credentialSlotId: string | null;
@@ -210,7 +212,7 @@ export class TreeCache {
     owner: string,
     repo: string,
     refName: string,
-    ref: { commitSha: string; treeSha: string },
+    ref: { kind: ResolvedRef["kind"]; name: string; commitSha: string; treeSha: string },
     credentialSlotId: string | null,
   ): Promise<void> {
     const db = await openCacheDb(this.deps);
@@ -223,6 +225,8 @@ export class TreeCache {
         owner,
         repo,
         refName,
+        kind: ref.kind,
+        name: ref.name,
         commitSha: ref.commitSha,
         treeSha: ref.treeSha,
         credentialSlotId,

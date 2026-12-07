@@ -103,7 +103,7 @@ describe("tree cache", () => {
       "octocat",
       "hello-world",
       "feature/foo",
-      { commitSha: "aaaaaaa", treeSha: "bbbbbbb" },
+      { kind: "branch", name: "feature/foo", commitSha: "aaaaaaa", treeSha: "bbbbbbb" },
       SLOT_A,
     );
     const fresh = await cache.getRef("github.com", "octocat", "hello-world", "feature/foo");
@@ -140,7 +140,7 @@ describe("tree cache", () => {
       "octocat",
       "repo-a",
       "main",
-      { commitSha: "c", treeSha: "t" },
+      { kind: "branch", name: "main", commitSha: "c", treeSha: "t" },
       null,
     );
 
@@ -177,7 +177,7 @@ describe("tree cache", () => {
       "octocat",
       "repo",
       "main",
-      { commitSha: "c", treeSha: "t" },
+      { kind: "branch", name: "main", commitSha: "c", treeSha: "t" },
       SLOT_A,
     );
 
