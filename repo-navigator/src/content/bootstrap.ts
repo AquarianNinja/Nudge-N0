@@ -5,17 +5,15 @@ import { FeatureRegistry, RouteLifecycleManager, type Feature } from "./route-li
 
 export {};
 
-const root = document.documentElement;
-if (root instanceof HTMLElement && !root.dataset.repoNavigatorContentScript) {
-  void main();
-}
-
 async function main(): Promise<void> {
   const registry = new FeatureRegistry();
   registry.register(treeStatusFeature);
   const manager = new RouteLifecycleManager(registry);
+  let mountCount = 0;
   manager.onRouteChange((route: RouteContext) => {
+    mountCount += 1;
     document.documentElement.dataset.repoNavigatorRoute = route.routeKey;
+    document.documentElement.dataset.repoNavigatorMounts = String(mountCount);
   });
   manager.start();
 
@@ -66,4 +64,10 @@ function cleanupOrphanedUi(): void {
   const root = document.documentElement;
   delete root.dataset.repoNavigatorRoute;
   delete root.dataset.repoNavigatorTree;
+}
+
+const root = document.documentElement;
+if (root instanceof HTMLElement && !root.dataset.repoNavigatorContentScript) {
+  root.dataset.repoNavigatorContentScript = "loaded";
+  void main();
 }

@@ -2,17 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>file.ts · octocat/hello-world</title>
+    <title>octocat/hello-world</title>
+    <script src="/__fixture-nav.js"></script>
   </head>
   <body>
     <header data-fixture="repo-header">
       <span data-fixture="repo-name">octocat/hello-world</span>
       <span data-fixture="ref-hint">main</span>
-      <span data-fixture="path-hint">src/file.ts</span>
     </header>
+    <nav data-fixture="nav">
+      <a data-fixture-nav href="/octocat/hello-world">repo root</a>
+      <a data-fixture-nav href="/octocat/hello-world/tree/main/src">folder</a>
+      <a data-fixture-nav href="/octocat/hello-world/blob/main/README.md">file</a>
+      <a data-fixture-nav href="/octocat/hello-world/pull/42">pull</a>
+    </nav>
     <main data-fixture="content">
-      <h1>src/file.ts</h1>
-      <p>Synthetic fixture page standing in for a blob page.</p>
+      <p data-fixture="page-kind">blob</p>
+      <p>Synthetic fixture page standing in for a file view.</p>
     </main>
   </body>
 </html>

@@ -25,6 +25,19 @@ export default tseslint.config(
     },
   },
   {
+    files: ["tests/fixtures/pages/**/*.js"],
+    languageOptions: {
+      globals: {
+        Element: "readonly",
+        URL: "readonly",
+        document: "readonly",
+        history: "readonly",
+        location: "readonly",
+        window: "readonly",
+      },
+    },
+  },
+  {
     rules: {
       "no-restricted-imports": "off",
     },

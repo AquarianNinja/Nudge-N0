@@ -1,5 +1,7 @@
 import { test as base, chromium, type BrowserContext, type Page } from "@playwright/test";
-import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { startMockApi, type MockApi } from "./mock-api.js";
@@ -12,9 +14,12 @@ const MOCK_API_PORT = 4545;
 export const MOCK_API_URL = `http://127.0.0.1:${MOCK_API_PORT}`;
 
 function fixturePageFor(url: URL): string | null {
+  if (url.pathname === "/__fixture-nav.js") return "__fixture-nav.js";
   const segments = url.pathname.split("/").filter(Boolean);
   if (segments.length === 0) return "repo-root.html";
   if (segments[2] === "blob") return "file.html";
+  if (segments[2] === "tree") return "tree.html";
+  if (segments[2] === "pull") return "pull.html";
   if (segments.length <= 2) return "repo-root.html";
   return null;
 }
@@ -30,7 +35,7 @@ export async function serveFixturePages(context: BrowserContext): Promise<void> 
     const html = await readFile(path.join(fixtureDir, fixture), "utf8");
     await route.fulfill({
       status: 200,
-      contentType: "text/html; charset=utf-8",
+      contentType: fixture.endsWith(".js") ? "text/javascript" : "text/html; charset=utf-8",
       body: html,
     });
   });
@@ -61,6 +66,7 @@ export function getTestEnv(): Promise<TestEnv> {
           ".local/chromium-libs/usr/lib/x86_64-linux-gnu",
         );
       }
+      await ensureFontConfig();
       const context = await chromium.launchPersistentContext("", {
         channel: "chromium",
         headless: true,
@@ -81,6 +87,23 @@ export function getTestEnv(): Promise<TestEnv> {
     })();
   }
   return cached;
+}
+
+/**
+ * Environments without /etc/fonts render all text as zero-height boxes,
+ * which makes real mouse clicks impossible. When that happens, register
+ * user-local fonts (~/.fonts) through a minimal fontconfig file.
+ */
+async function ensureFontConfig(): Promise<void> {
+  if (existsSync("/etc/fonts") || process.env.FONTCONFIG_FILE) return;
+  const fontsDir = path.join(process.env.HOME ?? "", ".fonts");
+  if (!existsSync(fontsDir)) return;
+  const configFile = path.join(os.tmpdir(), "repo-navigator-fonts.conf");
+  await writeFile(
+    configFile,
+    `<?xml version="1.0"?>\n<fontconfig>\n  <dir>${fontsDir}</dir>\n  <cachedir>${path.join(os.tmpdir(), "repo-navigator-fontconfig-cache")}</cachedir>\n</fontconfig>\n`,
+  );
+  process.env.FONTCONFIG_FILE = configFile;
 }
 
 export async function closeTestEnv(): Promise<void> {

@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getMainContentContainer, getOwnerName, getRefHint, getRepositoryName } from "../../src/content/github/dom-adapter";
+import {
+  getMainContentContainer,
+  getOwnerName,
+  getRefHint,
+  getRepositoryName,
+} from "../../src/content/github/dom-adapter";
 import { parseRoute } from "../../src/content/github/route-parser";
 import { FeatureRegistry, RouteLifecycleManager } from "../../src/content/route-lifecycle";
 
@@ -113,7 +118,11 @@ describe("route lifecycle", () => {
     href.value = "https://github.com/octocat/hello-world/tree/main/src";
     window.dispatchEvent(new Event("popstate"));
     await vi.advanceTimersByTimeAsync(150);
-    expect(mounts).toEqual(["repo-root:octocat/hello-world", "abort:repo-root:octocat/hello-world", "tree:octocat/hello-world/main/src"]);
+    expect(mounts).toEqual([
+      "repo-root:octocat/hello-world",
+      "abort:repo-root:octocat/hello-world",
+      "tree:octocat/hello-world/main/src",
+    ]);
 
     href.value = "https://github.com/octocat/hello-world/tree/main/src";
     window.dispatchEvent(new Event("popstate"));

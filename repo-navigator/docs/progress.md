@@ -4,34 +4,34 @@ Keep this file under about 100 lines: overwrite "Now" and keep only the last 15 
 
 ## Now
 
-- Step: P08, done
-- Next action: run prompts/P09-content-runtime.md
+- Step: P09, done
+- Next action: run prompts/P10-sidebar-shell.md
 - Failing checks: none
 
 ## Steps
 
-| Step | Title                              | Status                | Last commit                        |
-| ---- | ---------------------------------- | --------------------- | ---------------------------------- |
-| P01  | Verify facts and lock decisions    | done (gate: approval) | docs: verified facts and decisions |
-| P02  | Scaffold and build pipeline        | done                  | chore: scaffold build pipeline     |
-| P03  | E2E harness and smoke test         | done                  | test: e2e harness and smoke test   |
-| P04  | Shared core                        | done                  | feat: shared core                  |
-| P05  | Storage layer                      | done                  | feat: storage layer                |
-| P06  | API client core                    | done                  | feat: api client core              |
-| P07  | GitHub data: refs, trees, PR files | done                  | feat: refs, trees, PR files        |
-| P08  | Service-worker messaging           | done                  | feat: worker messaging router      |
-| P09  | Content runtime                    | todo                  |                                    |
-| P10  | Sidebar shell                      | todo                  |                                    |
-| P11  | Tree view                          | todo                  |                                    |
-| P12  | Icons                              | todo                  |                                    |
-| P13  | Search                             | todo                  |                                    |
-| P14  | PR changed-files tree              | todo                  |                                    |
-| P15  | Options page and token             | todo                  |                                    |
-| P16  | Feature modules                    | todo                  |                                    |
-| P17  | Hardening                          | todo                  |                                    |
-| P18  | Packaging and CI                   | todo                  |                                    |
-| P19  | Docs, acceptance, final report     | todo                  |                                    |
-| P20  | Optional filter                    | todo                  |                                    |
+| Step | Title                              | Status                | Last commit                             |
+| ---- | ---------------------------------- | --------------------- | --------------------------------------- |
+| P01  | Verify facts and lock decisions    | done (gate: approval) | docs: verified facts and decisions      |
+| P02  | Scaffold and build pipeline        | done                  | chore: scaffold build pipeline          |
+| P03  | E2E harness and smoke test         | done                  | test: e2e harness and smoke test        |
+| P04  | Shared core                        | done                  | feat: shared core                       |
+| P05  | Storage layer                      | done                  | feat: storage layer                     |
+| P06  | API client core                    | done                  | feat: api client core                   |
+| P07  | GitHub data: refs, trees, PR files | done                  | feat: refs, trees, PR files             |
+| P08  | Service-worker messaging           | done                  | feat: worker messaging router           |
+| P09  | Content runtime                    | done                  | feat: content runtime and lifecycle E2E |
+| P10  | Sidebar shell                      | todo                  |                                         |
+| P11  | Tree view                          | todo                  |                                         |
+| P12  | Icons                              | todo                  |                                         |
+| P13  | Search                             | todo                  |                                         |
+| P14  | PR changed-files tree              | todo                  |                                         |
+| P15  | Options page and token             | todo                  |                                         |
+| P16  | Feature modules                    | todo                  |                                         |
+| P17  | Hardening                          | todo                  |                                         |
+| P18  | Packaging and CI                   | todo                  |                                         |
+| P19  | Docs, acceptance, final report     | todo                  |                                         |
+| P20  | Optional filter                    | todo                  |                                         |
 
 Status values: todo · in progress (task n) · done · blocked (reason)
 
@@ -44,6 +44,7 @@ Status values: todo · in progress (task n) · done · blocked (reason)
 - github.com URL forms for permalink/raw/blame/history and the PR diff anchor (page behavior; deliberately deferred to P16/P14, links omitted if unverifiable there)
 - GitHub's own single-key shortcut list (page behavior; collision check deferred to P10/P11)
 - Playwright route interception of requests made by the extension service worker (D9 primary path; fallback defined)
+- Content-script re-injection timing for new tabs right after chrome.runtime.reload() in the harness (orphan cleanup itself is E2E-tested; recovery is manual checklist G)
 
 ## Open questions for the user
 
@@ -56,6 +57,8 @@ Status values: todo · in progress (task n) · done · blocked (reason)
 - fake-indexeddb (P05)
 
 ## Log
+
+- 2026-12-07 · P09 · routes: route-parser (root/tree/blob/commit/pull → RouteContext/routeKey), dom-adapter (fixture hints, fallbacks), RouteLifecycleManager (one AbortSignal per mount, remount on routeKey change, one debounced observer, pagehide dispose), bootstrap orphan cleanup (context-invalidated → dataset purge), mount counter dataset for tests; fixture pages with pushState navigation helper; 6 lifecycle E2E + reload E2E; fixed bootstrap TDZ crash (feature registered before declaration init in bundle) and restored content-script marker; fontless-sandbox fix: fixtures write a user-local fontconfig when /etc/fonts is missing; 91 unit + 9 E2E green, verify:package OK
 
 - 2026-12-07 · P01 · verified Git Trees/refs/PR files/rate limits/token validation/CORS (docs.github.com live + OpenAPI), Chrome storage/IndexedDB/SW lifecycle/host permissions, Playwright extension loading; D1–D12 Confirmed, D11 kept with evidence
 - 2026-12-07 · P02 · scaffold: strict TS + esbuild (D1), baseline manifest from src/manifest.ts, brand module, 9 npm scripts, content→background import lint rule, MIT LICENSE, trivial test; build/typecheck/lint/test/format:check green

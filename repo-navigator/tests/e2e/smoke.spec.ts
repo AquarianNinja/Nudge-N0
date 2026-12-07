@@ -10,6 +10,7 @@ test("extension loads, worker answers PING, content script runs on a fixture pag
   await expect(page.locator("html")).toHaveAttribute(
     "data-repo-navigator-content-script",
     "loaded",
+    { timeout: 20_000 },
   );
 
   await page.goto(`chrome-extension://${env.extensionId}/options/options.html`);

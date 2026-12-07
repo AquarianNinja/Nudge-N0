@@ -104,11 +104,15 @@ export class RouteLifecycleManager {
     if (navigationApi?.addEventListener) {
       const listener = (): void => this.scheduleCheck();
       navigationApi.addEventListener("currententrychange", listener);
-      this.navigationSignals.push(() => navigationApi.removeEventListener("currententrychange", listener));
+      this.navigationSignals.push(() =>
+        navigationApi.removeEventListener("currententrychange", listener),
+      );
     }
 
     this.observer = new MutationObserver(this.scheduleCheck);
-    const observe = this.deps.observe ?? ((target: Node) => this.observer?.observe(target, { childList: true, subtree: true }));
+    const observe =
+      this.deps.observe ??
+      ((target: Node) => this.observer?.observe(target, { childList: true, subtree: true }));
     if (document.body) observe(document.body);
   }
 

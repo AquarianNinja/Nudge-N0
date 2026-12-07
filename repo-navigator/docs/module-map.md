@@ -4,7 +4,13 @@ One line per key module: `path` · purpose and main exports. Update it in the st
 
 - `src/manifest.ts` · manifest source of truth; `buildManifest(version)` emits the baseline MV3 manifest
 - `src/shared/brand.ts` · every brand-like string (`BRAND`) so renaming is one edit
-- `src/content/bootstrap.ts` · content-script entry point; no visible effect yet
+- `src/content/bootstrap.ts` · content-script entry point: one RouteLifecycleManager, fixture tree-status feature, orphan cleanup after extension reload
+- `src/content/github/route-parser.ts` · github.com URL → `RouteContext`/`routeKey` (repo root, tree, blob, commit, pull request); ref text stays unresolved
+- `src/content/github/dom-adapter.ts` · GitHub page lookups (owner, repo, ref hint, main container), each with an "unknown" fallback
+- `src/content/route-lifecycle.ts` · `RouteLifecycleManager` (remount on routeKey change, one debounced observer, AbortSignal per mount) + `FeatureRegistry`
+- `tests/e2e/lifecycle.spec.ts` · lifecycle E2E: client-side root→tree→blob, back/forward, repo→PR→repo, 50 navigations, startup on file page
+- `tests/e2e/update-reload.spec.ts` · extension reload with the tab open removes orphaned UI (kept last: injection recovery after reload is slow)
+- `tests/fixtures/pages/` · synthetic github.com fixture pages with a pushState navigation helper (`__fixture-nav.js`)
 - `src/background/service-worker.ts` · module service worker; answers `PING`
 - `src/options/options.html` · options-page shell (placeholder until P15)
 - `scripts/build.mjs` · esbuild pipeline: IIFE content bundle, ESM worker/options bundles, `dist/manifest.json` from `src/manifest.ts`; `--e2e` sets the mock-API base, `--production` erases it
