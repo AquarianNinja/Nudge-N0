@@ -13,3 +13,9 @@ One line per key module: `path` · purpose and main exports. Update it in the st
 - `tests/e2e/mock-api.ts` · local mock GitHub API server (extensible route table)
 - `tests/e2e/smoke.spec.ts` · extension loads, worker answers `PING`, content script runs on a fixture page
 - `scripts/verify-package.mjs` · production build + forbidden-string scan (test flag, dev hosts, token patterns)
+- `src/shared/models.ts` · domain types: RepositoryIdentity, ResolvedRef, TreeEntry/TreeNode, PullRequestFile, RouteContext, TreeResponse, WorkerStatus
+- `src/shared/result.ts` · `Result<T, E>` union with `ok`/`err`/`isOk`/`isErr`
+- `src/shared/errors.ts` · error taxonomy (9 codes), `SerializedError`, `serializeError`, `isSerializedError`
+- `src/shared/messages.ts` · typed request union, `validateRequest`, `sendRequest` (15s timeout + restart retry), `ResponseOf` mapping
+- `src/shared/settings.ts` · settings schema v1, `DEFAULT_SETTINGS`, `migrateSettings` (per-key fallback + clamping), payload validators
+- `tests/unit/shared-core.test.ts` · unit tests for validators, error taxonomy, result helpers, settings migration
