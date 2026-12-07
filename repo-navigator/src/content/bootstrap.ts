@@ -1,31 +1,69 @@
 import { sendRequest } from "../shared/messages.js";
+import type { RouteContext } from "../shared/models.js";
+import { getRefHint, getRepositoryName } from "./github/dom-adapter.js";
+import { FeatureRegistry, RouteLifecycleManager, type Feature } from "./route-lifecycle.js";
 
-/**
- * Content-script entry point. No visible effect yet (P09/P10 mount the UI).
- * Must never import from src/background (enforced by ESLint).
- */
 export {};
 
-if (document.documentElement instanceof HTMLElement) {
-  document.documentElement.dataset.repoNavigatorContentScript = "loaded";
-  void requestTreeForFixturePage();
+const root = document.documentElement;
+if (root instanceof HTMLElement && !root.dataset.repoNavigatorContentScript) {
+  void main();
 }
 
-async function requestTreeForFixturePage(): Promise<void> {
-  const repoEl = document.querySelector('[data-fixture="repo-name"]');
-  const refEl = document.querySelector('[data-fixture="ref-hint"]');
-  if (!(repoEl instanceof HTMLElement) || !repoEl.textContent) return;
-  const [owner, repo] = repoEl.textContent.split("/");
-  if (!owner || !repo) return;
-  const refHint = refEl instanceof HTMLElement ? refEl.textContent : null;
+async function main(): Promise<void> {
+  const registry = new FeatureRegistry();
+  registry.register(treeStatusFeature);
+  const manager = new RouteLifecycleManager(registry);
+  manager.onRouteChange((route: RouteContext) => {
+    document.documentElement.dataset.repoNavigatorRoute = route.routeKey;
+  });
+  manager.start();
+
+  window.addEventListener("pagehide", () => manager.dispose(), { once: true });
+}
+
+const treeStatusFeature: Feature = {
+  id: "fixture-tree-status",
+  isApplicable(route) {
+    return route.kind === "repo-root" || route.kind === "tree" || route.kind === "blob";
+  },
+  mount(ctx) {
+    void fetchTree(ctx);
+  },
+};
+
+async function fetchTree(ctx: { route: RouteContext; signal: AbortSignal }): Promise<void> {
+  const [owner, repo] = getRepositoryName().split("/");
+  if (!owner || !repo || owner === "unknown") return;
+  const refHint = getRefHint();
   const response = await sendRequest({
     type: "GET_REPOSITORY_TREE",
     host: "github.com",
     owner,
     repo,
-    refText: refHint || null,
+    refText: refHint && refHint !== "unknown" ? refHint : null,
   });
+  if (ctx.signal.aborted) return;
+  if (!response.ok && isContextInvalidated(response.error.message)) {
+    cleanupOrphanedUi();
+    return;
+  }
   document.documentElement.dataset.repoNavigatorTree = response.ok
     ? `ok:${response.value.entries.length}`
     : `error-${response.error.code}`;
+}
+
+function isContextInvalidated(message: string): boolean {
+  return (
+    message.includes("Extension context invalidated") ||
+    message.includes("receiving end does not exist") ||
+    message.includes("message port closed")
+  );
+}
+
+/** After the extension reloads or updates, old content scripts lose their connection: remove their traces. */
+function cleanupOrphanedUi(): void {
+  const root = document.documentElement;
+  delete root.dataset.repoNavigatorRoute;
+  delete root.dataset.repoNavigatorTree;
 }
