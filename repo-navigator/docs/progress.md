@@ -4,8 +4,8 @@ Keep this file under about 100 lines: overwrite "Now" and keep only the last 15 
 
 ## Now
 
-- Step: P04, done
-- Next action: run prompts/P05-storage.md
+- Step: P05, done
+- Next action: run prompts/P06-api-client.md
 - Failing checks: none
 
 ## Steps
@@ -16,7 +16,7 @@ Keep this file under about 100 lines: overwrite "Now" and keep only the last 15 
 | P02  | Scaffold and build pipeline        | done                  | chore: scaffold build pipeline     |
 | P03  | E2E harness and smoke test         | done                  | test: e2e harness and smoke test   |
 | P04  | Shared core                        | done                  | feat: shared core                  |
-| P05  | Storage layer                      | todo                  |                                    |
+| P05  | Storage layer                      | done                  | feat: storage layer                |
 | P06  | API client core                    | todo                  |                                    |
 | P07  | GitHub data: refs, trees, PR files | todo                  |                                    |
 | P08  | Service-worker messaging           | todo                  |                                    |
@@ -53,6 +53,7 @@ Status values: todo · in progress (task n) · done · blocked (reason)
 
 - typescript, esbuild, eslint + typescript-eslint, prettier, vitest, happy-dom, @types/chrome (P02)
 - @playwright/test + Chromium, @types/node (P03)
+- fake-indexeddb (P05)
 
 ## Log
 
@@ -60,3 +61,4 @@ Status values: todo · in progress (task n) · done · blocked (reason)
 - 2026-12-07 · P02 · scaffold: strict TS + esbuild (D1), baseline manifest from src/manifest.ts, brand module, 9 npm scripts, content→background import lint rule, MIT LICENSE, trivial test; build/typecheck/lint/test/format:check green
 - 2026-12-07 · P03 · Playwright persistent-context harness (D9 primary path works), github.com fixture interception, --e2e mock-API build flag, PING smoke test, first verify:package; sandbox note: Chromium system libs installed user-locally (LD_LIBRARY_PATH in fixture)
 - 2026-12-07 · P04 · shared core: domain models, Result, error taxonomy (9 codes), typed request union with hand-written validators + sendRequest (15s timeout, restart retry), settings schema v1 with migration + clamping; 17 unit tests green
+- 2026-12-07 · P05 · storage: settings store over chrome.storage.local with onChanged subscription; token store in extension-origin IndexedDB (D4) with credentialSlotId generation + purge hook; TreeCache over IndexedDB (content-addressed trees, ref map with 10-min freshness, LRU eviction in one tx, per-repo/slot purge, IDB schema migration); chrome.storage mock + fake-indexeddb; 33 unit tests green

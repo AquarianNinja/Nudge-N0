@@ -19,3 +19,7 @@ One line per key module: `path` · purpose and main exports. Update it in the st
 - `src/shared/messages.ts` · typed request union, `validateRequest`, `sendRequest` (15s timeout + restart retry), `ResponseOf` mapping
 - `src/shared/settings.ts` · settings schema v1, `DEFAULT_SETTINGS`, `migrateSettings` (per-key fallback + clamping), payload validators
 - `tests/unit/shared-core.test.ts` · unit tests for validators, error taxonomy, result helpers, settings migration
+- `src/background/storage/settings-store.ts` · settings get/set/migrate over `chrome.storage.local` (D3) + `onSettingsChanged` subscription
+- `src/background/auth/token-store.ts` · token in extension-origin IndexedDB (D4); `credentialSlotId` on save, purge callback on replace/delete
+- `src/background/cache/tree-cache.ts` · IndexedDB TreeCache: content-addressed trees, ref→SHA map with freshness window, LRU eviction, per-repo/credential-slot purge
+- `tests/mocks/chrome-storage-mock.ts` · in-memory `chrome.storage.local` + `onChanged` mock for unit tests
