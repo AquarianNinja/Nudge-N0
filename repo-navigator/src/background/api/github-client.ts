@@ -68,7 +68,7 @@ export class GitHubClient {
   private readonly jitter: (ms: number) => number;
 
   constructor(deps: GitHubClientDeps = {}) {
-    this.fetchImpl = deps.fetchImpl ?? fetch;
+    this.fetchImpl = deps.fetchImpl ?? fetch.bind(globalThis);
     this.getToken = deps.getToken ?? (async () => null);
     this.rateLimit = deps.rateLimit ?? new RateLimitController();
     this.coalescer = deps.coalescer ?? new RequestCoalescer();

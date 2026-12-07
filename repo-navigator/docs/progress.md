@@ -4,8 +4,8 @@ Keep this file under about 100 lines: overwrite "Now" and keep only the last 15 
 
 ## Now
 
-- Step: P07, done
-- Next action: run prompts/P08-worker-messaging.md
+- Step: P08, done
+- Next action: run prompts/P09-content-runtime.md
 - Failing checks: none
 
 ## Steps
@@ -19,7 +19,7 @@ Keep this file under about 100 lines: overwrite "Now" and keep only the last 15 
 | P05  | Storage layer                      | done                  | feat: storage layer                |
 | P06  | API client core                    | done                  | feat: api client core              |
 | P07  | GitHub data: refs, trees, PR files | done                  | feat: refs, trees, PR files        |
-| P08  | Service-worker messaging           | todo                  |                                    |
+| P08  | Service-worker messaging           | done                  | feat: worker messaging router      |
 | P09  | Content runtime                    | todo                  |                                    |
 | P10  | Sidebar shell                      | todo                  |                                    |
 | P11  | Tree view                          | todo                  |                                    |
@@ -64,3 +64,4 @@ Status values: todo · in progress (task n) · done · blocked (reason)
 - 2026-12-07 · P05 · storage: settings store over chrome.storage.local with onChanged subscription; token store in extension-origin IndexedDB (D4) with credentialSlotId generation + purge hook; TreeCache over IndexedDB (content-addressed trees, ref map with 10-min freshness, LRU eviction in one tx, per-repo/slot purge, IDB schema migration); chrome.storage mock + fake-indexeddb; 33 unit tests green
 - 2026-12-07 · P06 · api client: GitHubClient (per-host base URL + E2E base swap, documented headers, Authorization only for matching host), status→taxonomy mapping (403-vs-rate-limit via headers), RateLimitController (per-host, pause while limited), bounded 500/502/503 retry, RequestCoalescer, ConcurrencyLimiter, redaction helpers; 53 unit tests green
 - 2026-12-07 · P07 · data: RefResolver (D5: candidate prefixes longest-first, matching-refs heads/tags, segment-boundary match, annotated-tag peel, SHA resolution, default-branch fallback, fresh ref cache), TreeLoader (recursive + truncated→lazy + non-recursive subtrees, tree cache), PullRequestFiles (pagination + 3000 documented max → truncated), gen-tree-fixture.mjs (100k entries); 71 unit tests green; normalize 100k = 408 ms recorded in docs/performance.md; verified GET git/commits/{sha} → tree.sha (docs/api.md row)
+- 2026-12-07 · P08 · worker: handleMessage router (sender check via chrome.runtime.id, validateRequest, 6 handlers, always Result, token material never in responses); service-worker wiring (TreeCache budget from settings, TokenStore purge hook wired to cache purge); content bootstrap requests the fixture repo tree; mock API serves refs/commits/tree; E2E builds grant http://127.0.0.1:4545/* host permission (test-only, stripped from production); fixed unbound fetch (Illegal invocation); 79 unit + 3 E2E green, verify:package OK

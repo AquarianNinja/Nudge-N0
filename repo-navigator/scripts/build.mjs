@@ -51,7 +51,7 @@ async function writeManifest() {
     write: true,
   });
   const mod = await import(path.join(tmpDir, "manifest.js").replace(/^file:/, "file://"));
-  const manifest = mod.buildManifest(pkg.version);
+  const manifest = mod.buildManifest(pkg.version, { e2e });
   await mkdir(distDir, { recursive: true });
   await writeFile(path.join(distDir, "manifest.json"), JSON.stringify(manifest, null, 2));
   await rm(tmpDir, { recursive: true, force: true });

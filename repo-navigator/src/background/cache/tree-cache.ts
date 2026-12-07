@@ -120,9 +120,9 @@ function awaitTx(transaction: IDBTransaction): Promise<void> {
 
 export class TreeCache {
   private readonly deps: TreeCacheDeps;
-  private readonly budgetBytes: () => number;
+  private readonly budgetBytes: () => number | Promise<number>;
 
-  constructor(budgetBytes: () => number, deps: TreeCacheDeps = {}) {
+  constructor(budgetBytes: () => number | Promise<number>, deps: TreeCacheDeps = {}) {
     this.budgetBytes = budgetBytes;
     this.deps = deps;
   }
@@ -171,15 +171,16 @@ export class TreeCache {
       store.put(full);
       const allReq = store.index("lastUsedAt").getAll();
       allReq.onsuccess = () => {
-        const budget = this.budgetBytes();
-        let used = 0;
-        for (const entry of allReq.result as TreeCacheRecord[]) used += entry.bytes;
-        for (const entry of allReq.result as TreeCacheRecord[]) {
-          if (used <= budget) break;
-          if (entry.cacheKey === cacheKey) continue;
-          used -= entry.bytes;
-          store.delete(entry.cacheKey);
-        }
+        void Promise.resolve(this.budgetBytes()).then((budget) => {
+          let used = 0;
+          for (const entry of allReq.result as TreeCacheRecord[]) used += entry.bytes;
+          for (const entry of allReq.result as TreeCacheRecord[]) {
+            if (used <= budget) break;
+            if (entry.cacheKey === cacheKey) continue;
+            used -= entry.bytes;
+            store.delete(entry.cacheKey);
+          }
+        });
       };
       await onComplete;
     } finally {

@@ -26,6 +26,41 @@ route("GET", /^\/repos\/([^/]+)\/([^/]+)$/, (_req, res) => {
   );
 });
 
+const COMMIT_SHA = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+const TREE_SHA = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+
+route("GET", /^\/repos\/([^/]+)\/([^/]+)\/git\/matching-refs\/heads\/([^/]+)$/, (_req, res) => {
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(
+    JSON.stringify([{ ref: "refs/heads/main", object: { sha: COMMIT_SHA, type: "commit" } }]),
+  );
+});
+
+route("GET", /^\/repos\/([^/]+)\/([^/]+)\/git\/matching-refs\/tags\/.+$/, (_req, res) => {
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(JSON.stringify([]));
+});
+
+route("GET", new RegExp(`^/repos/[^/]+/[^/]+/git/commits/${COMMIT_SHA}$`), (_req, res) => {
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(JSON.stringify({ sha: COMMIT_SHA, tree: { sha: TREE_SHA } }));
+});
+
+route("GET", new RegExp(`^/repos/[^/]+/[^/]+/git/trees/${TREE_SHA}$`), (_req, res) => {
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(
+    JSON.stringify({
+      sha: TREE_SHA,
+      truncated: false,
+      tree: [
+        { path: "src", mode: "040000", type: "tree", sha: "t1" },
+        { path: "README.md", mode: "100644", type: "blob", sha: "b1", size: 12 },
+        { path: "src/app.ts", mode: "100644", type: "blob", sha: "b2", size: 100 },
+      ],
+    }),
+  );
+});
+
 export async function startMockApi(port = 4545): Promise<MockApi> {
   const server = http.createServer((req, res) => {
     const chunks: Buffer[] = [];

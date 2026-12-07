@@ -33,3 +33,5 @@ One line per key module: `path` · purpose and main exports. Update it in the st
 - `src/background/data/tree-loader.ts` · recursive root tree + non-recursive directory loads, tree-cache integration
 - `src/background/data/pr-files.ts` · PR files pagination with documented 3000 max → truncated flag
 - `scripts/gen-tree-fixture.mjs` · writes 100k-entry complete + truncated tree fixtures to tests/fixtures/generated/ (git-ignored)
+- `src/background/router.ts` · message router: sender + shape validation, 6 handlers, always Result, no credentials in responses
+- `tests/e2e/tree-fetch.spec.ts` · content script → worker → mock API tree fetch; GET_STATUS envelope shape

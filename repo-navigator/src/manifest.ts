@@ -18,14 +18,21 @@ export interface Manifest {
   options_page: string;
 }
 
-export function buildManifest(version: string): Manifest {
+export interface ManifestOptions {
+  /** E2E builds only: grants the local mock API origin (D9). Never shipped. */
+  e2e?: boolean;
+}
+
+export function buildManifest(version: string, options: ManifestOptions = {}): Manifest {
+  const hostPermissions = ["https://api.github.com/*"];
+  if (options.e2e) hostPermissions.push("http://127.0.0.1:4545/*");
   return {
     manifest_version: 3,
     name: BRAND.name,
     version,
     description: BRAND.description,
     permissions: ["storage"],
-    host_permissions: ["https://api.github.com/*"],
+    host_permissions: hostPermissions,
     background: {
       service_worker: "background/service-worker.js",
       type: "module",
