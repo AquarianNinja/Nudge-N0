@@ -6,3 +6,5 @@ coverage/
 tests/fixtures/generated/
 *.log
 .DS_Store
+test-results/
+playwright-report/

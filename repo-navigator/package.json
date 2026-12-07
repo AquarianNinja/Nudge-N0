@@ -10,16 +10,19 @@
   "scripts": {
     "dev": "node scripts/build.mjs --watch",
     "build": "node scripts/build.mjs",
+    "build:e2e": "node scripts/build.mjs --e2e",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --quiet",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:e2e": "echo \"TODO: implemented in P03\" && exit 0",
+    "test:e2e": "node scripts/build.mjs --e2e && playwright test",
     "package": "echo \"TODO: implemented in P18\" && exit 0",
-    "verify:package": "echo \"TODO: implemented in P03/P18\" && exit 0"
+    "verify:package": "node scripts/verify-package.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/chrome": "^0.1.0",
+    "@types/node": "^26.6.11",
     "esbuild": "^0.25.0",
     "eslint": "^9.0.0",
     "happy-dom": "^21.0.4",

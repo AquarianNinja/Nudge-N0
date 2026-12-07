@@ -30,6 +30,12 @@ export default tseslint.config(
     },
   },
   {
+    files: ["tests/e2e/**/*.ts"],
+    rules: {
+      "no-empty-pattern": "off",
+    },
+  },
+  {
     files: ["src/content/**/*.ts"],
     rules: {
       "no-restricted-imports": [

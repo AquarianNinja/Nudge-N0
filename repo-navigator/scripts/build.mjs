@@ -9,22 +9,29 @@ const tmpDir = path.join(rootDir, ".logs", "build-tmp");
 
 const production = process.argv.includes("--production");
 const watch = process.argv.includes("--watch");
+const e2e = process.argv.includes("--e2e");
 
 const pkg = JSON.parse(await readFile(path.join(rootDir, "package.json"), "utf8"));
 
 /**
- * Test-only API base flag. Non-production builds point it at a throwaway value;
- * P03 replaces it with the real mock-API base for the E2E build only. Production
- * builds must not contain the flag string at all (verify:package proves it).
+ * Test-only API base (D9): the E2E build sets it to the local mock API origin.
+ * Development builds leave it empty; production builds replace it with the
+ * literal `undefined` so the flag string never ships (verify:package proves it).
  */
-const testApiBaseDefine = { "process.env.REPO_NAVIGATOR_TEST_API_BASE": '""' };
+const testApiBaseDefine = {
+  REPO_NAVIGATOR_TEST_API_BASE: e2e
+    ? JSON.stringify("http://127.0.0.1:4545")
+    : production
+      ? "undefined"
+      : '""',
+};
 
 const commonOptions = {
   bundle: true,
   sourcemap: production ? false : "inline",
   logLevel: "warning",
   target: ["chrome110"],
-  define: production ? {} : testApiBaseDefine,
+  define: testApiBaseDefine,
   absWorkingDir: rootDir,
 };
 

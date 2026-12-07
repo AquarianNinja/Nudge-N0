@@ -9,3 +9,5 @@ prompts/
 spec/
 START_HERE.md
 Guide v-1.0
+test-results/
+playwright-report/
