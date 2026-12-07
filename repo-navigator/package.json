@@ -1,0 +1,31 @@
+{
+  "name": "repo-navigator-for-github",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Clean-room Manifest V3 Chrome extension that adds an IDE-like repository navigator to github.com.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/build.mjs --watch",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --quiet",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:e2e": "echo \"TODO: implemented in P03\" && exit 0",
+    "package": "echo \"TODO: implemented in P18\" && exit 0",
+    "verify:package": "echo \"TODO: implemented in P03/P18\" && exit 0"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.0.0",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.4.0",
+    "typescript": "^5.7.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^3.0.0"
+  }
+}

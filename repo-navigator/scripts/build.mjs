@@ -1,0 +1,84 @@
+import { build, context } from "esbuild";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import process from "node:process";
+
+const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const distDir = path.join(rootDir, "dist");
+const tmpDir = path.join(rootDir, ".logs", "build-tmp");
+
+const production = process.argv.includes("--production");
+const watch = process.argv.includes("--watch");
+
+const pkg = JSON.parse(await readFile(path.join(rootDir, "package.json"), "utf8"));
+
+/**
+ * Test-only API base flag. Non-production builds point it at a throwaway value;
+ * P03 replaces it with the real mock-API base for the E2E build only. Production
+ * builds must not contain the flag string at all (verify:package proves it).
+ */
+const testApiBaseDefine = { "process.env.REPO_NAVIGATOR_TEST_API_BASE": '""' };
+
+const commonOptions = {
+  bundle: true,
+  sourcemap: production ? false : "inline",
+  logLevel: "warning",
+  target: ["chrome110"],
+  define: production ? {} : testApiBaseDefine,
+  absWorkingDir: rootDir,
+};
+
+const entryPoints = [
+  { in: "src/content/bootstrap.ts", out: "content/content-script" },
+  { in: "src/background/service-worker.ts", out: "background/service-worker" },
+  { in: "src/options/options.ts", out: "options/options" },
+];
+
+async function writeManifest() {
+  await mkdir(tmpDir, { recursive: true });
+  await build({
+    ...commonOptions,
+    entryPoints: ["src/manifest.ts"],
+    outdir: tmpDir,
+    format: "esm",
+    write: true,
+  });
+  const mod = await import(path.join(tmpDir, "manifest.js").replace(/^file:/, "file://"));
+  const manifest = mod.buildManifest(pkg.version);
+  await mkdir(distDir, { recursive: true });
+  await writeFile(path.join(distDir, "manifest.json"), JSON.stringify(manifest, null, 2));
+  await rm(tmpDir, { recursive: true, force: true });
+}
+
+async function writeOptionsHtml() {
+  const html = await readFile(path.join(rootDir, "src", "options", "options.html"), "utf8");
+  await mkdir(path.join(distDir, "options"), { recursive: true });
+  await writeFile(path.join(distDir, "options", "options.html"), html);
+}
+
+async function buildAll() {
+  await Promise.all([writeManifest(), writeOptionsHtml()]);
+  await build({
+    ...commonOptions,
+    entryPoints,
+    outdir: distDir,
+    format: "esm",
+    minify: production,
+  });
+}
+
+if (watch) {
+  const ctx = await context({
+    ...commonOptions,
+    entryPoints,
+    outdir: distDir,
+    format: "esm",
+  });
+  await ctx.watch(async () => {
+    await writeManifest();
+  });
+  console.log("watching for changes…");
+} else {
+  await buildAll();
+  console.log(`build complete (${production ? "production" : "development"}) → dist/`);
+}
