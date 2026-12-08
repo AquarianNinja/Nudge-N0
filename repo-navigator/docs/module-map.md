@@ -26,7 +26,8 @@ One line per key module: `path` · purpose and main exports. Update it in the st
 - `tests/e2e/fixtures.ts` · persistent Chromium context with `dist/` loaded, github.com fixture interception, mock API startup, extension id
 - `tests/e2e/mock-api.ts` · local mock GitHub API server (extensible route table)
 - `tests/e2e/smoke.spec.ts` · extension loads, worker answers `PING`, content script runs on a fixture page
-- `scripts/verify-package.mjs` · production build + forbidden-string scan (test flag, dev hosts, token patterns)
+- `scripts/verify-package.mjs` · final verify:package (P18): production build + forbidden-string scan, every manifest entry must have a row in docs/permissions.md, and when artifacts/ holds a ZIP its contents must equal dist/ exactly (no source maps, identical manifest)
+- `scripts/package.mjs` · production build then Web Store ZIP of runtime files only in artifacts/ (repo-navigator-for-github-v{version}.zip)
 - `src/shared/models.ts` · domain types: RepositoryIdentity, ResolvedRef, TreeEntry/TreeNode, PullRequestFile, RouteContext, TreeResponse, WorkerStatus
 - `src/shared/result.ts` · `Result<T, E>` union with `ok`/`err`/`isOk`/`isErr`
 - `src/shared/errors.ts` · error taxonomy (9 codes), `SerializedError`, `serializeError`, `isSerializedError`
@@ -80,3 +81,7 @@ One line per key module: `path` · purpose and main exports. Update it in the st
 - `tests/unit/search.test.ts` · ranking/ranges, lazy extension, 100k latency (worst keystroke recorded)
 - `tests/unit/icons.test.ts` · icon resolution: dotfiles, multi-dot names, case-insensitivity, unknown types, theme coverage
 - `tests/unit/tree-view.test.ts` · unit tests: hierarchy sort, flatten/expand, dotfiles, lazy merge, URL encoding, `currentFilePath`
+- `.github/workflows/ci.yml` (repo root) · CI on push and PR: npm ci, format check, lint, typecheck, unit tests, package + verify:package, build:e2e, Chromium install, Playwright E2E (headless `channel: chromium` — no virtual display needed); all steps run in repo-navigator/
+- `.github/workflows/release.yml` (repo root) · on `v*` tags: all checks, package, verify:package, then the tag's release page gets artifacts/*.zip attached via the GitHub CLI (contents:write)
+- `.github/dependabot.yml` (repo root) · weekly npm (directory /repo-navigator) and github-actions updates
+- `.github/ISSUE_TEMPLATE/` + `.github/PULL_REQUEST_TEMPLATE.md` (repo root) · bug/feature templates and a PR checklist with the full local gate
