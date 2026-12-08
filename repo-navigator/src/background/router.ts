@@ -1,6 +1,7 @@
 import { serializeError, type SerializedError } from "../shared/errors.js";
+import type { Result } from "../shared/result.js";
 import type { WorkerStatus } from "../shared/models.js";
-import { validateRequest } from "../shared/messages.js";
+import { validateRequest, type CacheUsageSummary } from "../shared/messages.js";
 import type { PullRequestFiles } from "./data/pr-files.js";
 import type { RefResolver } from "./data/ref-resolver.js";
 import type { TreeLoader } from "./data/tree-loader.js";
@@ -14,6 +15,12 @@ export interface WorkerDeps {
   cache: TreeCache;
   rateLimit: RateLimitController;
   hasToken: () => Promise<boolean>;
+  validateToken: (
+    host: string,
+    token: string,
+  ) => Promise<Result<{ valid: boolean }, SerializedError>>;
+  saveToken: (token: string) => Promise<{ credentialSlotId: string }>;
+  deleteToken: () => Promise<void>;
   now?: () => number;
 }
 
@@ -21,6 +28,20 @@ export type ResponseEnvelope = { ok: true; value: unknown } | { ok: false; error
 
 export interface MessageSenderLike {
   id?: string;
+  url?: string;
+  origin?: string;
+}
+
+/**
+ * Token operations are restricted to the extension's own pages (options):
+ * content scripts run inside github.com frames, where `sender.url` is the
+ * page URL, so they can never invoke token storage or validation.
+ */
+function isExtensionPageSender(sender: MessageSenderLike, extensionId: string): boolean {
+  if (sender.origin === `chrome-extension://${extensionId}`) return true;
+  return (
+    typeof sender.url === "string" && sender.url.startsWith(`chrome-extension://${extensionId}/`)
+  );
 }
 
 function statusFromSnapshot(snapshot: HostRateSnapshot): WorkerStatus["rateLimit"] {
@@ -105,6 +126,33 @@ export async function handleMessage(
       }
       case "CLEAR_CACHE": {
         await deps.cache.clearAll();
+        return { ok: true, value: true };
+      }
+      case "GET_CACHE_USAGE": {
+        const usage = await deps.cache.usage();
+        const summary: CacheUsageSummary = {
+          bytes: usage.bytes,
+          treeEntries: usage.treeEntries,
+        };
+        return { ok: true, value: summary };
+      }
+      case "VALIDATE_TOKEN":
+      case "SAVE_TOKEN":
+      case "DELETE_TOKEN": {
+        if (!isExtensionPageSender(sender, extensionId)) {
+          return {
+            ok: false,
+            error: serializeError("validation", "token operations are limited to extension pages"),
+          };
+        }
+        if (parsed.type === "VALIDATE_TOKEN") {
+          return await deps.validateToken(parsed.host, parsed.token);
+        }
+        if (parsed.type === "SAVE_TOKEN") {
+          const stored = await deps.saveToken(parsed.token);
+          return { ok: true, value: { credentialSlotId: stored.credentialSlotId } };
+        }
+        await deps.deleteToken();
         return { ok: true, value: true };
       }
       default: {

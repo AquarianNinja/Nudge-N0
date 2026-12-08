@@ -21,12 +21,28 @@ function makeDeps(overrides: Partial<WorkerDeps> = {}): WorkerDeps {
     prFiles: {
       get: vi.fn().mockResolvedValue({ ok: true, value: { files: [], truncated: false } }),
     } as unknown as PullRequestFiles,
-    cache: { clearAll: vi.fn().mockResolvedValue(undefined) } as unknown as TreeCache,
+    cache: {
+      clearAll: vi.fn().mockResolvedValue(undefined),
+      usage: vi.fn().mockResolvedValue({ bytes: 2048, treeEntries: 2 }),
+    } as unknown as TreeCache,
     rateLimit: new RateLimitController(),
     hasToken: vi.fn().mockResolvedValue(false),
+    validateToken: vi.fn().mockResolvedValue({ ok: true, value: { valid: true } }),
+    saveToken: vi.fn().mockResolvedValue({ credentialSlotId: "slot-1" }),
+    deleteToken: vi.fn().mockResolvedValue(undefined),
     ...overrides,
   };
 }
+
+const OPTIONS_SENDER = {
+  id: EXTENSION_ID,
+  url: `chrome-extension://${EXTENSION_ID}/options/options.html`,
+};
+const CONTENT_SENDER = {
+  id: EXTENSION_ID,
+  url: "https://github.com/octocat/hello-world",
+  origin: "https://github.com",
+};
 
 describe("worker router", () => {
   it("rejects a foreign sender", async () => {
@@ -141,5 +157,75 @@ describe("worker router", () => {
       const json = JSON.stringify(response);
       expect(json).not.toMatch(/ghp_|github_pat_|authorization/i);
     }
+  });
+
+  it("reports cache usage on GET_CACHE_USAGE", async () => {
+    const deps = makeDeps();
+    const response = await handleMessage(
+      deps,
+      { type: "GET_CACHE_USAGE" },
+      { id: EXTENSION_ID },
+      EXTENSION_ID,
+    );
+    expect(response.ok && response.value).toEqual({ bytes: 2048, treeEntries: 2 });
+  });
+
+  it("allows token operations from the options page and returns no token material", async () => {
+    const deps = makeDeps({
+      saveToken: vi.fn().mockResolvedValue({ credentialSlotId: "slot-42" }),
+    });
+    const validate = await handleMessage(
+      deps,
+      { type: "VALIDATE_TOKEN", host: "github.com", token: "ghp_validtokenvalue1234567890" },
+      OPTIONS_SENDER,
+      EXTENSION_ID,
+    );
+    expect(validate.ok && validate.value).toEqual({ valid: true });
+    const save = await handleMessage(
+      deps,
+      { type: "SAVE_TOKEN", token: "ghp_validtokenvalue1234567890" },
+      OPTIONS_SENDER,
+      EXTENSION_ID,
+    );
+    expect(save.ok && save.value).toEqual({ credentialSlotId: "slot-42" });
+    expect(JSON.stringify(save)).not.toContain("ghp_validtokenvalue1234567890");
+    const remove = await handleMessage(
+      deps,
+      { type: "DELETE_TOKEN" },
+      OPTIONS_SENDER,
+      EXTENSION_ID,
+    );
+    expect(remove.ok && remove.value).toBe(true);
+    expect(deps.deleteToken).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects token operations from content scripts and unknown senders", async () => {
+    const deps = makeDeps();
+    for (const sender of [CONTENT_SENDER, { id: EXTENSION_ID }, { id: "other" }, {}]) {
+      for (const request of [
+        { type: "VALIDATE_TOKEN", host: "github.com", token: "ghp_validtokenvalue1234567890" },
+        { type: "SAVE_TOKEN", token: "ghp_validtokenvalue1234567890" },
+        { type: "DELETE_TOKEN" },
+      ]) {
+        const response = await handleMessage(deps, request, sender, EXTENSION_ID);
+        expect(response.ok).toBe(false);
+        expect(!response.ok && response.error.code).toBe("validation");
+        expect(deps.saveToken).not.toHaveBeenCalled();
+        expect(deps.deleteToken).not.toHaveBeenCalled();
+      }
+    }
+  });
+
+  it("maps a 401 validation to valid:false instead of an error", async () => {
+    const deps = makeDeps({
+      validateToken: vi.fn().mockResolvedValue({ ok: true, value: { valid: false } }),
+    });
+    const response = await handleMessage(
+      deps,
+      { type: "VALIDATE_TOKEN", host: "github.com", token: "ghp_expiredtokenvalue123456" },
+      OPTIONS_SENDER,
+      EXTENSION_ID,
+    );
+    expect(response.ok && response.value).toEqual({ valid: false });
   });
 });

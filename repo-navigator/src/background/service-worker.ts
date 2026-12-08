@@ -6,6 +6,8 @@ import { PullRequestFiles } from "./data/pr-files.js";
 import { RefResolver } from "./data/ref-resolver.js";
 import { TreeLoader } from "./data/tree-loader.js";
 import { getSettings } from "./storage/settings-store.js";
+import { ok, type Result } from "../shared/result.js";
+import type { SerializedError } from "../shared/errors.js";
 import { handleMessage, type WorkerDeps } from "./router.js";
 
 interface PingRequest {
@@ -30,6 +32,18 @@ const resolver = new RefResolver(client, cache, { getCredentialSlotId });
 const treeLoader = new TreeLoader(client, cache, { getCredentialSlotId });
 const prFiles = new PullRequestFiles(client);
 
+const validateToken = async (
+  host: string,
+  token: string,
+): Promise<Result<{ valid: boolean }, SerializedError>> => {
+  const result = await client.validateToken(host, token);
+  if (result.ok) return ok({ valid: true });
+  if (result.error.code === "auth_required" || result.error.code === "forbidden") {
+    return ok({ valid: false });
+  }
+  return { ok: false, error: result.error };
+};
+
 const deps: WorkerDeps = {
   resolver,
   treeLoader,
@@ -37,6 +51,12 @@ const deps: WorkerDeps = {
   cache,
   rateLimit,
   hasToken: () => tokenStore.has(),
+  validateToken,
+  saveToken: async (token) => {
+    const stored = await tokenStore.save(token);
+    return { credentialSlotId: stored.credentialSlotId };
+  },
+  deleteToken: () => tokenStore.delete(),
 };
 
 chrome.runtime.onMessage.addListener((request: unknown, sender, sendResponse) => {

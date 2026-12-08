@@ -187,6 +187,38 @@ describe("github client request building", () => {
     expect(first.Authorization).toBe("Bearer ghp_secret");
     expect(second.Authorization).toBeUndefined();
   });
+
+  it("validates a candidate token with one GET /rate_limit using that token", async () => {
+    const { client, fetchMock } = makeClient(
+      [jsonResponse(200, { resources: { core: { remaining: 4999 } } }, BASE_HEADERS)],
+      { getToken: async () => ({ host: "github.com", token: "ghp_stored" }) },
+    );
+    const result = await client.validateToken("github.com", "github_pat_candidate");
+    expect(result.ok).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${GITHUB_API_ORIGIN}/rate_limit`);
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    const headers = init.headers as Record<string, string>;
+    expect(headers.Authorization).toBe("Bearer github_pat_candidate");
+  });
+
+  it("maps a rejected candidate token to auth_required", async () => {
+    const { client } = makeClient([jsonResponse(401, { message: "Bad credentials" })]);
+    const result = await client.validateToken("github.com", "github_pat_candidate");
+    expect(!result.ok && result.error.code).toBe("auth_required");
+  });
+
+  it("never coalesces validation across different candidate tokens", async () => {
+    const { client, fetchMock } = makeClient([
+      jsonResponse(200, { first: true }, BASE_HEADERS),
+      jsonResponse(401, { message: "Bad credentials" }),
+    ]);
+    await Promise.all([
+      client.validateToken("github.com", "github_pat_candidate_one"),
+      client.validateToken("github.com", "github_pat_candidate_two"),
+    ]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("coalescer and limiter", () => {

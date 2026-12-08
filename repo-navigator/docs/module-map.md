@@ -12,7 +12,9 @@ One line per key module: `path` · purpose and main exports. Update it in the st
 - `tests/e2e/update-reload.spec.ts` · extension reload with the tab open removes orphaned UI (kept last: injection recovery after reload is slow)
 - `tests/fixtures/pages/` · synthetic github.com fixture pages with a pushState navigation helper (`__fixture-nav.js`)
 - `src/background/service-worker.ts` · module service worker; answers `PING`
-- `src/options/options.html` · options-page shell (placeholder until P15)
+- `src/options/options.html` · options page: nine spec sections with labeled controls and live status regions
+- `src/options/options.ts` · options entry: binds controls to the settings store, token validate/save/delete via the worker, cache usage + Clear cache; never renders the token back
+- `src/options/form.ts` · pure options-form logic: clamping, patch building (`buildSettingsPatch`), token-input validation, usage formatting
 - `scripts/build.mjs` · esbuild pipeline: IIFE content bundle, ESM worker/options bundles, `dist/manifest.json` from `src/manifest.ts`; `--e2e` sets the mock-API base, `--production` erases it
 - `src/background/api/api-base.ts` · `resolveTestApiBase()` — test-only API origin from the build define (D9)
 - `tests/e2e/fixtures.ts` · persistent Chromium context with `dist/` loaded, github.com fixture interception, mock API startup, extension id
@@ -22,14 +24,15 @@ One line per key module: `path` · purpose and main exports. Update it in the st
 - `src/shared/models.ts` · domain types: RepositoryIdentity, ResolvedRef, TreeEntry/TreeNode, PullRequestFile, RouteContext, TreeResponse, WorkerStatus
 - `src/shared/result.ts` · `Result<T, E>` union with `ok`/`err`/`isOk`/`isErr`
 - `src/shared/errors.ts` · error taxonomy (9 codes), `SerializedError`, `serializeError`, `isSerializedError`
-- `src/shared/messages.ts` · typed request union, `validateRequest`, `sendRequest` (15s timeout + restart retry), `ResponseOf` mapping
+- `src/shared/messages.ts` · typed request union, `validateRequest`, `sendRequest` (15s timeout + restart retry), `ResponseOf` mapping; token requests are validated and handled only by extension-page senders
 - `src/shared/settings.ts` · settings schema v1, `DEFAULT_SETTINGS`, `migrateSettings` (per-key fallback + clamping), payload validators
 - `tests/unit/shared-core.test.ts` · unit tests for validators, error taxonomy, result helpers, settings migration
 - `src/background/storage/settings-store.ts` · settings get/set/migrate over `chrome.storage.local` (D3) + `onSettingsChanged` subscription
 - `src/background/auth/token-store.ts` · token in extension-origin IndexedDB (D4); `credentialSlotId` on save, purge callback on replace/delete
 - `src/background/cache/tree-cache.ts` · IndexedDB TreeCache: content-addressed trees, ref→SHA map with freshness window, LRU eviction, per-repo/credential-slot purge
 - `tests/mocks/chrome-storage-mock.ts` · in-memory `chrome.storage.local` + `onChanged` mock for unit tests
-- `src/background/api/github-client.ts` · GitHubClient: per-host base URL (GHE + E2E swap), documented headers, host-matched Authorization, status→error mapping, bounded server retry
+- `src/background/api/github-client.ts` · GitHubClient: per-host base URL (GHE + E2E swap), documented headers, host-matched Authorization, status→error mapping, bounded server retry; `validateToken` = one `GET /rate_limit` with a candidate token, coalescer bypassed
+- `src/background/router.ts` · `handleMessage`: sender + shape validation, dispatch to data services, extension-page-only guard for token operations
 - `src/background/api/rate-limit-controller.ts` · per-host rate state from documented headers; pause-while-limited snapshots
 - `src/background/api/request-coalescer.ts` · identical in-flight requests share one fetch
 - `src/background/api/concurrency-limiter.ts` · bounded concurrent request queue

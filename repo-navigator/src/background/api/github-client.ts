@@ -85,7 +85,10 @@ export class GitHubClient {
     return `https://${host}/api/v3`;
   }
 
-  private async execute(desc: RequestDescriptor): Promise<Result<ApiSuccess, SerializedError>> {
+  private async execute(
+    desc: RequestDescriptor,
+    tokenOverride?: GitHubToken,
+  ): Promise<Result<ApiSuccess, SerializedError>> {
     const now = this.now();
     const pausedForMs = this.rateLimit.pausedForMs(desc.host, now);
     if (pausedForMs > 0) {
@@ -103,7 +106,7 @@ export class GitHubClient {
       Accept: "application/vnd.github+json",
       "X-GitHub-Api-Version": API_VERSION,
     };
-    const token = await this.getToken();
+    const token = tokenOverride ?? (await this.getToken());
     if (token && token.host === desc.host) {
       headers.Authorization = `Bearer ${token.token}`;
     }
@@ -211,5 +214,15 @@ export class GitHubClient {
     return this.coalescer.run(desc.coalesceKey ?? `GET ${desc.host} ${desc.path}`, () =>
       this.execute(desc),
     );
+  }
+
+  /**
+   * Token validation (docs/api.md): one `GET /rate_limit` with the candidate
+   * token. Bypasses the coalescer so responses for different candidate tokens
+   * are never shared, and ignores the stored token entirely. A 200 proves the
+   * token authenticates; 401 maps to a non-valid result for the caller.
+   */
+  async validateToken(host: string, token: string): Promise<Result<ApiSuccess, SerializedError>> {
+    return this.execute({ host, path: "/rate_limit" }, { host, token });
   }
 }

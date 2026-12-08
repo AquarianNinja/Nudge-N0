@@ -2,13 +2,239 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Repo Navigator for GitHub</title>
+    <title>Repo Navigator for GitHub — Options</title>
     <script defer src="options.js" type="module"></script>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        max-width: 720px;
+      }
+      h1 {
+        font-size: 20px;
+      }
+      section {
+        border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+        border-radius: 8px;
+        padding: 12px 16px;
+        margin: 0 0 16px;
+      }
+      h2 {
+        font-size: 15px;
+        margin: 0 0 8px;
+      }
+      .field {
+        display: block;
+        margin: 8px 0;
+      }
+      .field label {
+        display: block;
+        font-weight: 600;
+      }
+      .hint {
+        color: color-mix(in srgb, currentColor 70%, transparent);
+        margin: 4px 0;
+      }
+      input[type="checkbox"] {
+        margin-right: 6px;
+      }
+      input[type="number"],
+      input[type="text"],
+      input[type="password"],
+      select {
+        padding: 4px 8px;
+        border-radius: 6px;
+        border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+        font: inherit;
+        width: 12rem;
+      }
+      button {
+        font: inherit;
+        padding: 5px 12px;
+        border-radius: 6px;
+        border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+        cursor: pointer;
+        margin: 4px 8px 4px 0;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      :is(button, input, select):focus-visible {
+        outline: 2px solid #0969da;
+        outline-offset: 2px;
+      }
+      [role="status"] {
+        min-height: 1.5em;
+        font-weight: 600;
+      }
+      a {
+        color: #0969da;
+      }
+    </style>
   </head>
   <body>
     <main>
       <h1>Repo Navigator for GitHub</h1>
-      <p>Options are built in P15. This page is a placeholder.</p>
+
+      <section aria-labelledby="general-heading" data-testid="section-general">
+        <h2 id="general-heading">General</h2>
+        <label class="field">
+          <input type="checkbox" id="sidebar-enabled" data-testid="sidebar-enabled" />
+          <span>Show the sidebar on GitHub repository pages</span>
+        </label>
+        <div class="field">
+          <label for="sidebar-width">Sidebar width in pixels (180–640)</label>
+          <input
+            type="number"
+            id="sidebar-width"
+            data-testid="sidebar-width"
+            min="180"
+            max="640"
+            step="10"
+          />
+        </div>
+      </section>
+
+      <section aria-labelledby="tree-heading" data-testid="section-tree">
+        <h2 id="tree-heading">Tree</h2>
+        <label class="field">
+          <input type="checkbox" id="auto-reveal" data-testid="auto-reveal" />
+          <span>Reveal the current file in the tree</span>
+        </label>
+        <label class="field">
+          <input type="checkbox" id="compact-rows" data-testid="compact-rows" />
+          <span>Compact rows (smaller row height)</span>
+        </label>
+        <label class="field">
+          <input type="checkbox" id="show-dot-files" data-testid="show-dot-files" />
+          <span>Show dot files (for example <code>.gitignore</code>)</span>
+        </label>
+      </section>
+
+      <section aria-labelledby="search-heading" data-testid="section-search">
+        <h2 id="search-heading">Search</h2>
+        <p class="hint">
+          File search covers the folders you have loaded, not the whole repository. Expanding a
+          folder adds its files to search immediately. Press the search shortcut below on GitHub to
+          open the search palette.
+        </p>
+      </section>
+
+      <section aria-labelledby="icons-heading" data-testid="section-icons">
+        <h2 id="icons-heading">Icons</h2>
+        <div class="field">
+          <label for="icon-theme">Icon theme</label>
+          <select id="icon-theme" data-testid="icon-theme">
+            <option value="default">Default geometric icons</option>
+          </select>
+        </div>
+        <p class="hint">Additional themes are planned but not built yet.</p>
+      </section>
+
+      <section aria-labelledby="keyboard-heading" data-testid="section-keyboard">
+        <h2 id="keyboard-heading">Keyboard</h2>
+        <p class="hint">
+          Use Chrome-style shortcut text such as <code>Ctrl+Shift+E</code>. Leave a field empty to
+          keep the current value.
+        </p>
+        <div class="field">
+          <label for="shortcut-toggle">Toggle sidebar</label>
+          <input type="text" id="shortcut-toggle" data-testid="shortcut-toggle" />
+        </div>
+        <div class="field">
+          <label for="shortcut-search">Open file search</label>
+          <input type="text" id="shortcut-search" data-testid="shortcut-search" />
+        </div>
+        <div class="field">
+          <label for="shortcut-reveal">Reveal current file</label>
+          <input type="text" id="shortcut-reveal" data-testid="shortcut-reveal" />
+        </div>
+      </section>
+
+      <section aria-labelledby="pr-heading" data-testid="section-pr">
+        <h2 id="pr-heading">Pull requests</h2>
+        <label class="field">
+          <input type="checkbox" id="pr-changed-files" data-testid="pr-changed-files" />
+          <span>Show the changed-files tree on pull-request pages</span>
+        </label>
+      </section>
+
+      <section aria-labelledby="auth-heading" data-testid="section-auth">
+        <h2 id="auth-heading">Authentication</h2>
+        <p class="hint">
+          An access token is optional. Without one, GitHub allows about 60 requests per hour, which
+          may not be enough for large repositories. With a token the limit is much higher. The token
+          is stored only inside this extension (never in page storage or settings), is never
+          displayed again after you save it, and is sent only to GitHub's API over HTTPS.
+        </p>
+        <p class="hint">
+          Permissions needed: <strong>none</strong> — a fine-grained token with no repository access
+          works for public repositories. Create one in
+          <a
+            href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token"
+            target="_blank"
+            rel="noreferrer noopener"
+            >GitHub's personal access token guide</a
+          >.
+        </p>
+        <div class="field">
+          <label for="token-input">GitHub access token</label>
+          <input
+            type="password"
+            id="token-input"
+            data-testid="token-input"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+        <p>
+          <button type="button" id="token-validate" data-testid="token-validate">Validate</button>
+          <button type="button" id="token-save" data-testid="token-save">Save token</button>
+          <button type="button" id="token-delete" data-testid="token-delete">Delete token</button>
+        </p>
+        <p role="status" aria-live="polite" data-testid="token-status" id="token-status"></p>
+      </section>
+
+      <section aria-labelledby="privacy-heading" data-testid="section-privacy">
+        <h2 id="privacy-heading">Privacy</h2>
+        <p class="hint">
+          Repository trees are cached inside this extension to reduce network use. Nothing is
+          uploaded anywhere, and deleting the token also deletes everything cached under it.
+        </p>
+        <div class="field">
+          <label for="cache-size">Cache size limit</label>
+          <select id="cache-size" data-testid="cache-size">
+            <option value="32">32 MB</option>
+            <option value="64">64 MB</option>
+            <option value="128">128 MB</option>
+            <option value="256">256 MB</option>
+            <option value="512">512 MB</option>
+          </select>
+        </div>
+        <p>
+          <button type="button" id="cache-clear" data-testid="cache-clear">Clear cache</button>
+        </p>
+        <p role="status" aria-live="polite" data-testid="cache-status" id="cache-status"></p>
+      </section>
+
+      <section aria-labelledby="diagnostics-heading" data-testid="section-diagnostics">
+        <h2 id="diagnostics-heading">Diagnostics</h2>
+        <label class="field">
+          <input type="checkbox" id="debug-diagnostics" data-testid="debug-diagnostics" />
+          <span>Log diagnostics to the browser console</span>
+        </label>
+        <p class="hint">
+          Diagnostics stay in your own console only. They are redacted: no tokens, no file contents,
+          no full URLs.
+        </p>
+      </section>
     </main>
   </body>
 </html>

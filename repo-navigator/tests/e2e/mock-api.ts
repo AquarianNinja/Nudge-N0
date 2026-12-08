@@ -18,6 +18,37 @@ const LAZY_COMMIT_SHA = "cccccccccccccccccccccccccccccccccccccccc";
 const LAZY_TREE_SHA = "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1";
 const DOCS_TREE_SHA = "d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2";
 
+/**
+ * Token validation (docs/api.md): one `GET /rate_limit`. Only the fixed
+ * E2E credential authenticates; any other Bearer token is a 401.
+ */
+const E2E_GOOD_TOKEN = "good_token_good_token_good_token";
+export { E2E_GOOD_TOKEN };
+export const E2E_BAD_TOKEN = "bad_token_bad_token_bad_token";
+
+route("GET", /^\/rate_limit$/, (req, res) => {
+  const auth = req.headers.authorization ?? "";
+  if (auth !== `Bearer ${E2E_GOOD_TOKEN}`) {
+    res.writeHead(401, { "content-type": "application/json" });
+    res.end(JSON.stringify({ message: "Bad credentials" }));
+    return;
+  }
+  res.writeHead(200, {
+    "content-type": "application/json",
+    "x-ratelimit-limit": "5000",
+    "x-ratelimit-remaining": "4999",
+    "x-ratelimit-reset": "4102444800",
+  });
+  res.end(
+    JSON.stringify({
+      resources: {
+        core: { limit: 5000, remaining: 4999, reset: 4102444800, used: 1 },
+      },
+      rate: { limit: 5000, remaining: 4999, reset: 4102444800, used: 1 },
+    }),
+  );
+});
+
 /** Repo-specific routes must be registered before the generic ones. */
 route("GET", /^\/repos\/octocat\/lazy-repo$/, (_req, res) => {
   res.writeHead(200, { "content-type": "application/json" });

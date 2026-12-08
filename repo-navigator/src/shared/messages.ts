@@ -1,4 +1,10 @@
 import type { PullRequestFile, ResolvedRef, TreeResponse, WorkerStatus } from "./models.js";
+
+/** Cache footprint reported to the options page; no stored payload content. */
+export interface CacheUsageSummary {
+  bytes: number;
+  treeEntries: number;
+}
 import type { Result } from "./result.js";
 import { isSerializedError, type SerializedError } from "./errors.js";
 
@@ -12,7 +18,11 @@ export type Request =
   | GetDirectoryTreeRequest
   | GetPullRequestFilesRequest
   | GetStatusRequest
-  | ClearCacheRequest;
+  | ClearCacheRequest
+  | GetCacheUsageRequest
+  | ValidateTokenRequest
+  | SaveTokenRequest
+  | DeleteTokenRequest;
 
 export interface ResolveRefRequest {
   type: "RESOLVE_REF";
@@ -56,6 +66,25 @@ export interface ClearCacheRequest {
   type: "CLEAR_CACHE";
 }
 
+export interface GetCacheUsageRequest {
+  type: "GET_CACHE_USAGE";
+}
+
+export interface ValidateTokenRequest {
+  type: "VALIDATE_TOKEN";
+  host: string;
+  token: string;
+}
+
+export interface SaveTokenRequest {
+  type: "SAVE_TOKEN";
+  token: string;
+}
+
+export interface DeleteTokenRequest {
+  type: "DELETE_TOKEN";
+}
+
 /** Payloads use domain types; failures use the serialized error taxonomy. */
 export type ResponseOf<T extends Request> = T extends ResolveRefRequest
   ? Result<ResolvedRef | null, SerializedError>
@@ -69,7 +98,15 @@ export type ResponseOf<T extends Request> = T extends ResolveRefRequest
           ? Result<WorkerStatus, SerializedError>
           : T extends ClearCacheRequest
             ? Result<true, SerializedError>
-            : never;
+            : T extends GetCacheUsageRequest
+              ? Result<CacheUsageSummary, SerializedError>
+              : T extends ValidateTokenRequest
+                ? Result<{ valid: boolean }, SerializedError>
+                : T extends SaveTokenRequest
+                  ? Result<{ credentialSlotId: string }, SerializedError>
+                  : T extends DeleteTokenRequest
+                    ? Result<true, SerializedError>
+                    : never;
 
 export const REQUEST_TYPES = [
   "RESOLVE_REF",
@@ -78,6 +115,10 @@ export const REQUEST_TYPES = [
   "GET_PULL_REQUEST_FILES",
   "GET_STATUS",
   "CLEAR_CACHE",
+  "GET_CACHE_USAGE",
+  "VALIDATE_TOKEN",
+  "SAVE_TOKEN",
+  "DELETE_TOKEN",
 ] as const;
 
 export type RequestType = (typeof REQUEST_TYPES)[number];
@@ -92,6 +133,10 @@ function isNonEmptyString(value: unknown): value is string {
 
 function isOptionalSha(value: unknown): value is string {
   return typeof value === "string" && /^[0-9a-f]{7,40}$/.test(value);
+}
+
+function isTokenCandidate(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9_.]{20,255}$/.test(value);
 }
 
 /** Validates an inbound message as one of the known requests; null if invalid. */
@@ -174,6 +219,16 @@ export function validateRequest(value: unknown): Request | null {
       return { type: "GET_STATUS" };
     case "CLEAR_CACHE":
       return { type: "CLEAR_CACHE" };
+    case "GET_CACHE_USAGE":
+      return { type: "GET_CACHE_USAGE" };
+    case "VALIDATE_TOKEN":
+      if (!isNonEmptyString(value.host) || !isTokenCandidate(value.token)) return null;
+      return { type: "VALIDATE_TOKEN", host: value.host, token: value.token };
+    case "SAVE_TOKEN":
+      if (!isTokenCandidate(value.token)) return null;
+      return { type: "SAVE_TOKEN", token: value.token };
+    case "DELETE_TOKEN":
+      return { type: "DELETE_TOKEN" };
     default:
       return null;
   }
