@@ -1,4 +1,4 @@
-import { expect, test, resetExtensionStorage } from "./fixtures.js";
+import { expect, focusedPath, resetExtensionStorage, test } from "./fixtures.js";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
@@ -8,15 +8,6 @@ const LAZY_BASE = "https://github.com/octocat/lazy-repo";
 const tree = (page: Page) => page.locator('[role="tree"]');
 
 const row = (page: Page, path: string) => page.locator(`[role="treeitem"][data-path="${path}"]`);
-
-async function focusedPath(page: Page): Promise<string | null> {
-  return page.evaluate(
-    () =>
-      document
-        .getElementById("repo-navigator-sidebar-host")
-        ?.shadowRoot?.activeElement?.getAttribute("data-path") ?? null,
-  );
-}
 
 test.beforeEach(async ({ env }) => {
   await resetExtensionStorage(env);

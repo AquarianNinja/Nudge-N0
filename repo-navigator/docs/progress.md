@@ -4,8 +4,8 @@ Keep this file under about 100 lines: overwrite "Now" and keep only the last 15 
 
 ## Now
 
-- Step: P12, done
-- Next action: run prompts/P13-search.md
+- Step: P13, done
+- Next action: run prompts/P14-pr-files.md
 - Failing checks: none
 
 ## Steps
@@ -24,7 +24,7 @@ Keep this file under about 100 lines: overwrite "Now" and keep only the last 15 
 | P10  | Sidebar shell                      | done                  | feat: sidebar shell                     |
 | P11  | Tree view                          | done                  | feat: tree view                         |
 | P12  | Icons                              | done                  | feat: file and folder icons             |
-| P13  | Search                             | todo                  |                                         |
+| P13  | Search                             | done                  | feat: fuzzy search and palette          |
 | P14  | PR changed-files tree              | todo                  |                                         |
 | P15  | Options page and token             | todo                  |                                         |
 | P16  | Feature modules                    | todo                  |                                         |
@@ -59,6 +59,7 @@ Status values: todo · in progress (task n) · done · blocked (reason)
 
 ## Log
 
+- 2026-12-08 · P13 · search: O(n) SearchIndex over loaded paths, extended incrementally as lazy folders load; own fuzzy matcher (names weighted above paths, word-start/consecutive bonuses, match ranges); sticky sidebar field + compact palette on the configurable Ctrl+Shift+P shortcut; arrows/Enter navigation, Escape restores focus (shadow-root aware); <mark> range highlighting; lazy coverage notice ("Searching N loaded folders, not the whole repository"); 7 E2E incl. no-network-while-searching assertion; per-keystroke latency on 100k paths = 30.1 ms worst (recorded); 127 unit + 28 E2E green
 - 2026-12-08 · P12 · icons: pure IconResolver (exact file names, special folders, test/CI path patterns, case-insensitive extensions, dotfile and multi-dot handling like .d.ts/.test.ts), original 16x16 geometric SVG theme (44 keys: folder variants, languages, web/data/config formats, images, archives, lockfiles, licenses, readmes, tests, CI, containers), renderer via createElementNS with aria-hidden + template cache, wired into tree rows (folder-open state); content bundle 39.2 KB recorded in docs/performance.md; 117 unit + 21 E2E green, verify:package OK
 - 2026-12-07 · P11 · tree view: view-model (sorted hierarchy, FlatRow flatten with aria set/pos, dotfiles, lazy merge), per-segment-encoded URL builder, expanded-set+scroll persistence under treeUiState (LRU 20), D6 windowed renderer (row pool, spacer, overscan 8, folder loading/error states, keyboard arrows/Home/End/type-ahead with focusin sync), tree feature (awaits sidebar shell, lazy GET_DIRECTORY_TREE with resolved ref, highlight + auto-reveal current blob, persists on toggle/scroll/abort); lazy-repo mock fixtures; 7 unit + 7 tree E2E (incl. axe); fixed validation rejection of empty-sha synthetic refs and racy reload persistence (save on toggle); first-render 74-116 ms, folder-expand 42-48 ms; 109 unit + 21 E2E green
 - 2026-12-07 · P10 · sidebar shell: settings schema v2 (sidebarOpen), shadow-root host with Primer custom properties + fallbacks, open/collapse persisted via chrome.storage, pointer+keyboard resize (clamped 180-640) persisted, Ctrl+Shift+E toggle (ignored while typing), header with repo/RESOLVE_REF ref and GET_STATUS auth+rate indicators, aria-live states (loading/empty/error+retry); E2E: single sidebar, toggle+resize persistence across reload, theme switch without reload, min-width usable; 102 unit + 14 E2E green

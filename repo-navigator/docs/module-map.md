@@ -57,5 +57,11 @@ One line per key module: `path` · purpose and main exports. Update it in the st
 - `src/icons/resolver.ts` · pure `IconResolver`: basename/extension/path/isDirectory → IconKey (exact files, folder names, test/CI path patterns, case-insensitive)
 - `src/icons/theme.ts` · `ICON_THEME`: original 16x16 geometric glyphs (fills/strokes/dots) in a mid-tone light/dark palette, 44 keys
 - `src/icons/renderer.ts` · `createIconElement` via createElementNS, aria-hidden, template cache
+- `src/content/search/fuzzy.ts` · own fuzzy matcher: name-over-path weights, word-start/consecutive bonuses, allocation-free scoring (`bestScore`) + range materialization (`fuzzyMatch`)
+- `src/content/search/index.ts` · `SearchIndex`: O(n) build from the tree, incremental insert on lazy load, bounded top-K search (50 results)
+- `src/content/search/ui.ts` · `SearchList`: listbox with `<mark>` range highlighting, roving selection, Enter activation
+- `src/content/search/palette.ts` · `SearchPalette`: shortcut-opened overlay with coverage notice; Escape closes and restores focus (shadow-root aware)
+- `tests/e2e/search.spec.ts` · 7 search E2E: sticky field, mark highlighting, escape focus restore, palette shortcut, no-network assertion, lazy coverage notice
+- `tests/unit/search.test.ts` · ranking/ranges, lazy extension, 100k latency (worst keystroke recorded)
 - `tests/unit/icons.test.ts` · icon resolution: dotfiles, multi-dot names, case-insensitivity, unknown types, theme coverage
 - `tests/unit/tree-view.test.ts` · unit tests: hierarchy sort, flatten/expand, dotfiles, lazy merge, URL encoding, `currentFilePath`

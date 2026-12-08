@@ -14,6 +14,11 @@ import {
 import { blobUrl, currentFilePath, subtreeUrl } from "../tree/urls.js";
 import { TreeRenderer } from "../tree/renderer.js";
 import { loadTreeUiState, saveTreeUiState } from "../tree/ui-state.js";
+import { SearchIndex, type SearchResult } from "../search/index.js";
+import { SearchList } from "../search/ui.js";
+import { SearchPalette } from "../search/palette.js";
+import { findNode } from "../tree/view-model.js";
+import { installShortcut } from "../sidebar/shortcuts.js";
 
 interface ActiveTree {
   identity: { host: string; owner: string; repo: string };
@@ -25,10 +30,30 @@ interface ActiveTree {
   renderer: TreeRenderer;
   uiStateKey: string;
   signal: AbortSignal;
+  searchIndex: SearchIndex | null;
+  folderCount: number;
 }
 
 let active: ActiveTree | null = null;
 let removeSettingsSubscription: (() => void) | null = null;
+let removePaletteShortcut: (() => void) | null = null;
+
+function collectPaths(node: TreeNode, into: string[]): void {
+  into.push(node.path);
+  if (node.kind === "directory") for (const child of node.children) collectPaths(child, into);
+}
+
+function countFolders(root: DirectoryNode): number {
+  let count = 0;
+  const walk = (node: TreeNode): void => {
+    if (node.kind === "directory") {
+      count += 1;
+      for (const child of node.children) walk(child);
+    }
+  };
+  walk(root);
+  return count;
+}
 
 function urlForNode(tree: ActiveTree, node: TreeNode): string {
   const refName = tree.ref.name;
@@ -72,6 +97,13 @@ async function loadLazyDirectory(tree: ActiveTree, row: FlatRow): Promise<void> 
   );
   tree.expanded.add(directory.path);
   tree.renderer.setFolderState(directory.path, null);
+  const merged = findNode(tree.root, directory.path);
+  if (merged && merged.kind === "directory" && tree.searchIndex) {
+    const paths: string[] = [];
+    collectPaths(merged, paths);
+    for (const path of paths) tree.searchIndex.insert(path);
+    tree.folderCount = countFolders(tree.root);
+  }
   refreshRows(tree);
 }
 
@@ -100,6 +132,12 @@ function onToggle(tree: ActiveTree, row: FlatRow): void {
   tree.expanded.add(row.node.path);
   refreshRows(tree);
   persistTreeState(tree);
+}
+
+function activateResult(tree: ActiveTree, result: SearchResult): void {
+  const node = findNode(tree.root, result.path);
+  const url = node ? urlForNode(tree, node) : blobUrl(tree.identity, tree.ref.name, result.path);
+  window.location.href = url;
 }
 
 function revealPath(tree: ActiveTree, path: string, announce: boolean): void {
@@ -176,6 +214,8 @@ async function mountTree(ctx: FeatureContext): Promise<void> {
     renderer,
     uiStateKey,
     signal: ctx.signal,
+    searchIndex: null,
+    folderCount: 0,
   };
 
   toolbar.append(
@@ -192,6 +232,85 @@ async function mountTree(ctx: FeatureContext): Promise<void> {
       ["Reveal current file"],
     ),
   );
+
+  const searchIndex = new SearchIndex();
+  searchIndex.rebuildFrom(root);
+  const folderCount = countFolders(root);
+  active.searchIndex = searchIndex;
+  active.folderCount = folderCount;
+
+  const searchInput = el("input", {
+    type: "search",
+    class: "search-input",
+    placeholder: "Search loaded files\u2026",
+    "aria-label": "Search loaded files",
+    "data-testid": "tree-search",
+  }) as HTMLInputElement;
+  const searchContainer = el("div", { class: "search-area" });
+  searchContainer.style.display = "none";
+  const coverage = el("div", { class: "search-coverage", role: "status" });
+  const searchList = new SearchList(searchContainer, "Search results", {
+    onActivate: (result) => {
+      if (active) activateResult(active, result);
+    },
+  });
+  searchContainer.append(coverage);
+  shell.contentRoot.append(searchInput, searchContainer);
+
+  const showTree = (): void => {
+    searchContainer.style.display = "none";
+    container.style.display = "";
+    searchList.clear();
+  };
+  const runSearch = (): void => {
+    if (!active) return;
+    const query = searchInput.value;
+    if (query.trim().length === 0) {
+      showTree();
+      return;
+    }
+    container.style.display = "none";
+    searchContainer.style.display = "";
+    coverage.textContent =
+      treeResponse.mode === "lazy"
+        ? `Searching ${active.folderCount} loaded folders, not the whole repository.`
+        : "";
+    searchList.setResults(searchIndex.search(query));
+  };
+  searchInput.addEventListener("input", runSearch);
+  searchInput.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      searchList.move(1);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      searchList.move(-1);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      searchList.activateCurrent();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      searchInput.value = "";
+      showTree();
+      active?.renderer.focusTree();
+    }
+  });
+
+  const palette = new SearchPalette(shell.contentRoot, {
+    onActivate: (result) => {
+      if (active) activateResult(active, result);
+    },
+    onQuery: (query) => active?.searchIndex?.search(query) ?? [],
+  });
+  removePaletteShortcut?.();
+  removePaletteShortcut = installShortcut(settings.keyboardShortcuts.openSearch, () => {
+    if (!active) return;
+    palette.open(
+      treeResponse.mode === "lazy"
+        ? `Searching ${active.folderCount} loaded folders, not the whole repository.`
+        : "Searching loaded files.",
+    );
+  });
 
   refreshRows(active);
   if (saved?.scrollTop) renderer.setScrollTop(saved.scrollTop);
@@ -231,6 +350,8 @@ export const treeFeature: Feature = {
   mount(ctx) {
     void mountTree(ctx);
     ctx.signal.addEventListener("abort", () => {
+      removePaletteShortcut?.();
+      removePaletteShortcut = null;
       if (active && active.signal === ctx.signal) {
         void saveTreeUiState(active.uiStateKey, {
           expanded: [...active.expanded],

@@ -125,6 +125,15 @@ export const test = base.extend<{ env: TestEnv }>({
   },
 });
 
+export async function focusedPath(page: Page): Promise<string | null> {
+  return page.evaluate(
+    () =>
+      document
+        .getElementById("repo-navigator-sidebar-host")
+        ?.shadowRoot?.activeElement?.getAttribute("data-path") ?? null,
+  );
+}
+
 export async function resetExtensionStorage(env: TestEnv): Promise<void> {
   const optionsPage = await env.context.newPage();
   await optionsPage.goto(`chrome-extension://${env.extensionId}/options/options.html`);
