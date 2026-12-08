@@ -1,0 +1,57 @@
+<Window
+    x:Class="TranscribeApp.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Cohere Transcribe 2">
+
+  <Grid Padding="16" RowSpacing="12">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- Status bar -->
+    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12">
+      <ProgressRing x:Name="BusyRing" IsActive="True" Width="20" Height="20"/>
+      <TextBlock x:Name="StatusText" Text="Starting sidecar engine..." VerticalAlignment="Center"/>
+    </StackPanel>
+
+    <!-- Controls -->
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+      <Button x:Name="PickFileButton" Content="Transcribe file..." Click="OnPickFile" IsEnabled="False"/>
+      <Button x:Name="RecordButton" Content="Record" Click="OnRecord" IsEnabled="False"/>
+      <Button x:Name="LiveButton" Content="Live transcription" Click="OnLive" IsEnabled="False"/>
+      <ComboBox x:Name="ModelBox" Width="150" SelectionChanged="OnModelChanged" IsEnabled="False"/>
+      <ComboBox x:Name="LanguageBox" Width="130" SelectionChanged="OnSettingsChanged"/>
+      <ComboBox x:Name="ModeBox" Width="120" SelectionChanged="OnSettingsChanged">
+        <ComboBoxItem Content="Verbatim" IsSelected="True"/>
+        <ComboBoxItem Content="Clean"/>
+      </ComboBox>
+      <CheckBox x:Name="TimestampsBox" Content="Word timestamps" Checked="OnSettingsChanged" Unchecked="OnSettingsChanged"/>
+    </StackPanel>
+
+    <!-- Transcript: committed text above, live partial below -->
+    <Grid Grid.Row="2" RowSpacing="4">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+      <TextBlock Grid.Row="0" x:Name="PartialText" FontStyle="Italic" Opacity="0.6" TextWrapping="Wrap"/>
+      <TextBlock Grid.Row="1" x:Name="TimingText" Opacity="0.5" FontSize="12"/>
+    </Grid>
+
+    <ScrollViewer Grid.Row="3" x:Name="TranscriptScroll">
+      <TextBlock x:Name="TranscriptText" TextWrapping="Wrap" FontSize="16" IsTextSelectionEnabled="True"/>
+    </ScrollViewer>
+
+    <!-- Export -->
+    <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8">
+      <Button Content="Save SRT" Click="OnSaveSrt"/>
+      <Button Content="Save JSON" Click="OnSaveJson"/>
+      <Button Content="Clear" Click="OnClear"/>
+    </StackPanel>
+  </Grid>
+</Window>
