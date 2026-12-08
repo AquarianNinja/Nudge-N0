@@ -56,3 +56,18 @@
     applyDom(new URL(location.href));
   });
 })();
+
+document.addEventListener("click", (event) => {
+  const target = event.target instanceof Element ? event.target : null;
+  if (!target?.closest('[data-fixture="theme-toggle"]')) return;
+  const root = document.documentElement;
+  if (root.dataset.fixtureTheme === "dark") {
+    root.style.removeProperty("--bgColor-default");
+    root.style.removeProperty("--fgColor-default");
+    delete root.dataset.fixtureTheme;
+  } else {
+    root.style.setProperty("--bgColor-default", "#0d1117");
+    root.style.setProperty("--fgColor-default", "#f0f6fc");
+    root.dataset.fixtureTheme = "dark";
+  }
+});

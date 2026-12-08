@@ -2,11 +2,13 @@ import { sendRequest } from "../shared/messages.js";
 import type { RouteContext } from "../shared/models.js";
 import { getRefHint, getRepositoryName } from "./github/dom-adapter.js";
 import { FeatureRegistry, RouteLifecycleManager, type Feature } from "./route-lifecycle.js";
+import { sidebarFeature } from "./features/sidebar-feature.js";
 
 export {};
 
 async function main(): Promise<void> {
   const registry = new FeatureRegistry();
+  registry.register(sidebarFeature);
   registry.register(treeStatusFeature);
   const manager = new RouteLifecycleManager(registry);
   let mountCount = 0;
@@ -64,6 +66,7 @@ function cleanupOrphanedUi(): void {
   const root = document.documentElement;
   delete root.dataset.repoNavigatorRoute;
   delete root.dataset.repoNavigatorTree;
+  document.querySelectorAll('[data-repo-navigator-ui="sidebar"]').forEach((node) => node.remove());
 }
 
 const root = document.documentElement;

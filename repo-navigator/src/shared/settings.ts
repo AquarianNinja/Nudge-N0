@@ -16,6 +16,8 @@ export interface Settings {
   sidebarEnabled: boolean;
   /** Sidebar width in px, bounded on read. */
   sidebarWidth: number;
+  /** Whether the sidebar is open on the current repository. */
+  sidebarOpen: boolean;
   autoRevealCurrentFile: boolean;
   /** Only the original theme exists (P12); the Material theme is deferred. */
   iconTheme: "default";
@@ -28,7 +30,7 @@ export interface Settings {
   debugDiagnostics: boolean;
 }
 
-export const SETTINGS_SCHEMA_VERSION = 1;
+export const SETTINGS_SCHEMA_VERSION = 2;
 
 export const SIDEBAR_WIDTH_MIN = 180;
 export const SIDEBAR_WIDTH_MAX = 640;
@@ -39,6 +41,7 @@ export const DEFAULT_SETTINGS: Settings = {
   schemaVersion: SETTINGS_SCHEMA_VERSION,
   sidebarEnabled: true,
   sidebarWidth: 320,
+  sidebarOpen: true,
   autoRevealCurrentFile: true,
   iconTheme: "default",
   compactRows: false,
@@ -93,6 +96,7 @@ export function migrateSettings(stored: unknown): Settings {
       SIDEBAR_WIDTH_MAX,
       DEFAULT_SETTINGS.sidebarWidth,
     ),
+    sidebarOpen: asBoolean(stored.sidebarOpen, DEFAULT_SETTINGS.sidebarOpen),
     autoRevealCurrentFile: asBoolean(
       stored.autoRevealCurrentFile,
       DEFAULT_SETTINGS.autoRevealCurrentFile,

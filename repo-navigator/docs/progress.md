@@ -4,8 +4,8 @@ Keep this file under about 100 lines: overwrite "Now" and keep only the last 15 
 
 ## Now
 
-- Step: P09, done
-- Next action: run prompts/P10-sidebar-shell.md
+- Step: P10, done
+- Next action: run prompts/P11-tree-view.md
 - Failing checks: none
 
 ## Steps
@@ -58,6 +58,7 @@ Status values: todo · in progress (task n) · done · blocked (reason)
 
 ## Log
 
+- 2026-12-07 · P10 · sidebar shell: settings schema v2 (sidebarOpen), shadow-root host with Primer custom properties + fallbacks, open/collapse persisted via chrome.storage, pointer+keyboard resize (clamped 180-640) persisted, Ctrl+Shift+E toggle (ignored while typing), header with repo/RESOLVE_REF ref and GET_STATUS auth+rate indicators, aria-live states (loading/empty/error+retry); E2E: single sidebar, toggle+resize persistence across reload, theme switch without reload, min-width usable; 102 unit + 14 E2E green
 - 2026-12-07 · P09 · routes: route-parser (root/tree/blob/commit/pull → RouteContext/routeKey), dom-adapter (fixture hints, fallbacks), RouteLifecycleManager (one AbortSignal per mount, remount on routeKey change, one debounced observer, pagehide dispose), bootstrap orphan cleanup (context-invalidated → dataset purge), mount counter dataset for tests; fixture pages with pushState navigation helper; 6 lifecycle E2E + reload E2E; fixed bootstrap TDZ crash (feature registered before declaration init in bundle) and restored content-script marker; fontless-sandbox fix: fixtures write a user-local fontconfig when /etc/fonts is missing; 91 unit + 9 E2E green, verify:package OK
 
 - 2026-12-07 · P01 · verified Git Trees/refs/PR files/rate limits/token validation/CORS (docs.github.com live + OpenAPI), Chrome storage/IndexedDB/SW lifecycle/host permissions, Playwright extension loading; D1–D12 Confirmed, D11 kept with evidence
