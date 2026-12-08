@@ -1,4 +1,6 @@
 import { el } from "../dom.js";
+import { resolveIconKey, type IconKey } from "../../icons/resolver.js";
+import { createIconElement } from "../../icons/renderer.js";
 import type { FlatRow } from "./view-model.js";
 
 export interface TreeRendererCallbacks {
@@ -155,6 +157,18 @@ export class TreeRenderer {
     }
   }
 
+  private readonly iconTemplates = new Map<string, SVGSVGElement>();
+
+  private getIcon(key: IconKey, expanded: boolean): SVGSVGElement {
+    const cacheKey = expanded && key === "folder" ? "folder-open" : key;
+    let template = this.iconTemplates.get(cacheKey);
+    if (!template) {
+      template = createIconElement(cacheKey);
+      this.iconTemplates.set(cacheKey, template);
+    }
+    return template.cloneNode(true) as SVGSVGElement;
+  }
+
   private renderWindow(): void {
     if (this.disposed) return;
     const viewport = this.treeElement.clientHeight || 600;
@@ -244,6 +258,14 @@ export class TreeRenderer {
     const toggle = row.querySelector(".row-toggle") as HTMLElement;
     toggle.textContent = flatRow.expanded ? "\u25BE" : flatRow.hasChildren ? "\u25B8" : "";
     const icon = row.querySelector(".row-icon") as HTMLElement;
+    const iconKey = resolveIconKey({
+      name: flatRow.node.name,
+      path: flatRow.node.path,
+      isDirectory: flatRow.node.kind === "directory",
+    });
+    const expanded = flatRow.node.kind === "directory" && flatRow.expanded;
+    icon.replaceChildren(this.getIcon(iconKey, expanded));
+    icon.dataset.icon = iconKey;
     icon.dataset.kind = flatRow.node.kind;
     icon.dataset.expanded = flatRow.expanded ? "true" : "false";
     const name = row.querySelector(".row-name") as HTMLElement;

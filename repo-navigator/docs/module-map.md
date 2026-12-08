@@ -54,4 +54,8 @@ One line per key module: `path` · purpose and main exports. Update it in the st
 - `src/content/tree/renderer.ts` · D6 windowed renderer: row pool keyed by index, spacer + absolute rows, overscan, folder loading/error states, keyboard (arrows/Home/End/type-ahead, focusin sync)
 - `src/content/features/tree-feature.ts` · tree mount: await sidebar shell, GET_REPOSITORY_TREE, lazy GET_DIRECTORY_TREE on expand, highlight + auto-reveal current blob, state persistence
 - `tests/e2e/tree.spec.ts` · 7 tree E2E: render/expand, native links, lazy merge, keyboard ARIA traversal, highlight/reveal, persistence, axe scan
+- `src/icons/resolver.ts` · pure `IconResolver`: basename/extension/path/isDirectory → IconKey (exact files, folder names, test/CI path patterns, case-insensitive)
+- `src/icons/theme.ts` · `ICON_THEME`: original 16x16 geometric glyphs (fills/strokes/dots) in a mid-tone light/dark palette, 44 keys
+- `src/icons/renderer.ts` · `createIconElement` via createElementNS, aria-hidden, template cache
+- `tests/unit/icons.test.ts` · icon resolution: dotfiles, multi-dot names, case-insensitivity, unknown types, theme coverage
 - `tests/unit/tree-view.test.ts` · unit tests: hierarchy sort, flatten/expand, dotfiles, lazy merge, URL encoding, `currentFilePath`

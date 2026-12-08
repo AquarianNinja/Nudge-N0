@@ -168,6 +168,9 @@ export const SIDEBAR_CSS = `
   flex: 0 0 14px;
   display: inline-flex;
 }
+.row-icon svg {
+  display: block;
+}
 .row-name {
   overflow: hidden;
   text-overflow: ellipsis;
