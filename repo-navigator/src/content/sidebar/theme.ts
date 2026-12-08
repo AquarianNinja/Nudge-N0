@@ -268,4 +268,54 @@ export const SIDEBAR_CSS = `
 @media (prefers-reduced-motion: reduce) {
   .sidebar, .collapse, .retry { transition: none; }
 }
+.pr-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+}
+.pr-totals {
+  font-weight: 600;
+  color: var(--fgColor-default, #1f2328);
+}
+.pr-list { display: flex; flex-direction: column; }
+.pr-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  color: var(--fgColor-default, #1f2328);
+  text-decoration: none;
+  white-space: nowrap;
+}
+a.pr-row:hover { background: var(--bgColor-muted, #f6f8fa); }
+.pr-row .pr-name { overflow: hidden; text-overflow: ellipsis; }
+.pr-status {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  border-radius: 10px;
+  border: 1px solid var(--borderColor-default, #d1d9e0);
+  font-size: 11px;
+  color: var(--fgColor-default, #1f2328);
+}
+.pr-status[data-status="added"] { border-color: #3f9268; color: #1a6b42; }
+.pr-status[data-status="removed"] { border-color: #c14e4e; color: #a13030; }
+.pr-status[data-status="modified"] { border-color: #b58a3c; color: #8a5f13; }
+.pr-status[data-status="renamed"] { border-color: #4c7fd0; color: #2a5ca3; }
+.pr-additions { color: #1a6b42; }
+.pr-deletions { color: #a13030; }
+.pr-previous {
+  font-size: 11px;
+  color: var(--fgColor-muted, #59636e);
+}
+.pr-notice {
+  padding: 6px 8px;
+  font-size: 12px;
+  color: var(--fgColor-muted, #59636e);
+}
+EOF
+python3 - <<'EOF'
+# add pr styles before .resize-handle in the css string to keep search styles together? appended at end is fine
+EOF
 `;

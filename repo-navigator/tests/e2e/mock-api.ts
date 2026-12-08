@@ -132,6 +132,56 @@ route("GET", new RegExp(`^/repos/[^/]+/[^/]+/git/trees/${TREE_SHA}$`), (_req, re
   );
 });
 
+/** Pull-request changed files: PR 42 (small, all statuses) and PR 43 (truncated). */
+const PR42_FILES = [
+  { filename: "src/app.ts", status: "modified", additions: 10, deletions: 2 },
+  { filename: "src/new-feature.ts", status: "added", additions: 40, deletions: 0 },
+  { filename: "src/legacy.ts", status: "removed", additions: 0, deletions: 25 },
+  {
+    filename: "docs/guide.md",
+    status: "renamed",
+    previous_filename: "docs/old-guide.md",
+    additions: 5,
+    deletions: 5,
+  },
+  { filename: "README.md", status: "modified", additions: 3, deletions: 1 },
+];
+
+const PR43_FILES = Array.from({ length: 3000 }, (_unused, index) => ({
+  filename: `dir${Math.floor(index / 50)}/file${index}.ts`,
+  status: "modified",
+  additions: 1,
+  deletions: 1,
+}));
+
+function servePrFiles(
+  res: ServerResponse,
+  allFiles: typeof PR42_FILES,
+  req: IncomingMessage,
+): void {
+  const url = new URL(req.url ?? "/", "http://127.0.0.1");
+  const page = Math.max(1, Number.parseInt(url.searchParams.get("page") ?? "1", 10) || 1);
+  const perPage = Math.max(
+    1,
+    Number.parseInt(url.searchParams.get("per_page") ?? "100", 10) || 100,
+  );
+  const slice = allFiles.slice((page - 1) * perPage, page * perPage);
+  const headers: Record<string, string | number> = { "content-type": "application/json" };
+  if (page * perPage < allFiles.length) {
+    headers.Link = `<${url.pathname}?per_page=${perPage}&page=${page + 1}>; rel="next"`;
+  }
+  res.writeHead(200, headers);
+  res.end(JSON.stringify(slice));
+}
+
+route("GET", /^\/repos\/octocat\/hello-world\/pulls\/42\/files$/, (req, res) => {
+  servePrFiles(res, PR42_FILES, req);
+});
+
+route("GET", /^\/repos\/octocat\/hello-world\/pulls\/43\/files$/, (req, res) => {
+  servePrFiles(res, PR43_FILES, req);
+});
+
 export async function startMockApi(port = 4545): Promise<MockApi> {
   const server = http.createServer((req, res) => {
     const chunks: Buffer[] = [];

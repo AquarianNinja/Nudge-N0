@@ -62,6 +62,11 @@ One line per key module: `path` · purpose and main exports. Update it in the st
 - `src/content/search/ui.ts` · `SearchList`: listbox with `<mark>` range highlighting, roving selection, Enter activation
 - `src/content/search/palette.ts` · `SearchPalette`: shortcut-opened overlay with coverage notice; Escape closes and restores focus (shadow-root aware)
 - `tests/e2e/search.spec.ts` · 7 search E2E: sticky field, mark highlighting, escape focus restore, palette shortcut, no-network assertion, lazy coverage notice
+- `src/content/pr/view-model.ts` · `buildPrTree`: flat PR file list → directory hierarchy with per-folder additions/deletions/file counts
+- `src/content/features/pr-feature.ts` · PR changed-files tree: GET_PULL_REQUEST_FILES, status text + counts (never color alone), rename previous paths, folder totals, partial-coverage notice, manual refresh, no polling
+- `src/content/github/dom-adapter.ts` (PR part) · `pullRequestFilesUrl` fallback + `pullRequestDiffUrl` native-diff anchor (page behavior; falls back to the files view)
+- `tests/e2e/pr.spec.ts` · 5 PR E2E: statuses/counts, rename + removed files, folder totals/collapse, native diff link, refresh, 3000-file truncated notice (paginated mock)
+- `tests/unit/pr-tree.test.ts` · hierarchy, folder rollup, totals, rename/removed handling
 - `tests/unit/search.test.ts` · ranking/ranges, lazy extension, 100k latency (worst keystroke recorded)
 - `tests/unit/icons.test.ts` · icon resolution: dotfiles, multi-dot names, case-insensitivity, unknown types, theme coverage
 - `tests/unit/tree-view.test.ts` · unit tests: hierarchy sort, flatten/expand, dotfiles, lazy merge, URL encoding, `currentFilePath`

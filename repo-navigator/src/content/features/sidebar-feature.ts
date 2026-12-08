@@ -128,7 +128,12 @@ export function getSidebarShell(): SidebarShell | null {
 export const sidebarFeature: Feature = {
   id: "sidebar-shell",
   isApplicable(route) {
-    return route.kind === "repo-root" || route.kind === "tree" || route.kind === "blob";
+    return (
+      route.kind === "repo-root" ||
+      route.kind === "tree" ||
+      route.kind === "blob" ||
+      route.kind === "pull-request"
+    );
   },
   mount(ctx) {
     void mountSidebar(ctx);
