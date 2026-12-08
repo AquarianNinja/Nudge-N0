@@ -20,11 +20,17 @@ const MAX_RESULTS = 50;
  */
 export class SearchIndex {
   private readonly entries = new Map<string, FuzzyCandidate>();
+  private readonly exclude: (path: string) => boolean;
+
+  constructor(exclude: (path: string) => boolean = () => false) {
+    this.exclude = exclude;
+  }
 
   /** O(n) walk of the loaded tree. */
   rebuildFrom(root: DirectoryNode): void {
     this.entries.clear();
     const walk = (node: TreeNode): void => {
+      if (node.path.length > 0 && this.exclude(node.path)) return;
       if (node.path.length > 0) this.insert(node.path);
       if (node.kind === "directory") for (const child of node.children) walk(child);
     };
@@ -32,6 +38,7 @@ export class SearchIndex {
   }
 
   insert(path: string): void {
+    if (this.exclude(path)) return;
     if (this.entries.has(path)) return;
     const name = path.slice(path.lastIndexOf("/") + 1);
     this.entries.set(path, {

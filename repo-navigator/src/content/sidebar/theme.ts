@@ -222,6 +222,15 @@ export const SIDEBAR_CSS = `
   font-size: 12px;
   color: var(--fgColor-muted, #59636e);
 }
+.hidden-notice {
+  padding: 4px 8px;
+  font-size: 12px;
+  color: var(--fgColor-muted, #59636e);
+  font-style: italic;
+}
+.hidden-notice:empty {
+  display: none;
+}
 .search-palette {
   position: absolute;
   top: 40px;

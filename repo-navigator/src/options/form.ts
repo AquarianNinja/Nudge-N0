@@ -17,6 +17,7 @@ export interface OptionsFormValues {
   autoRevealCurrentFile: boolean;
   compactRows: boolean;
   showDotFiles: boolean;
+  hideGeneratedPaths: boolean;
   prChangedFilesTree: boolean;
   toggleSidebar: string;
   openSearch: string;
@@ -81,6 +82,9 @@ export function buildSettingsPatch(current: Settings, form: OptionsFormValues): 
   }
   if (form.compactRows !== current.compactRows) patch.compactRows = form.compactRows;
   if (form.showDotFiles !== current.showDotFiles) patch.showDotFiles = form.showDotFiles;
+  if (form.hideGeneratedPaths !== current.hideGeneratedPaths) {
+    patch.hideGeneratedPaths = form.hideGeneratedPaths;
+  }
   if (form.prChangedFilesTree !== current.prChangedFilesTree) {
     patch.prChangedFilesTree = form.prChangedFilesTree;
   }

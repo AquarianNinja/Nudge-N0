@@ -31,6 +31,7 @@ function readForm(): OptionsFormValues {
     autoRevealCurrentFile: checkbox("auto-reveal"),
     compactRows: checkbox("compact-rows"),
     showDotFiles: checkbox("show-dot-files"),
+    hideGeneratedPaths: checkbox("hide-generated-paths"),
     prChangedFilesTree: checkbox("pr-changed-files"),
     toggleSidebar: value("shortcut-toggle"),
     openSearch: value("shortcut-search"),
@@ -49,6 +50,7 @@ function fillForm(settings: Settings): void {
   checkbox("auto-reveal", settings.autoRevealCurrentFile);
   checkbox("compact-rows", settings.compactRows);
   checkbox("show-dot-files", settings.showDotFiles);
+  checkbox("hide-generated-paths", settings.hideGeneratedPaths);
   checkbox("pr-changed-files", settings.prChangedFilesTree);
   byId<HTMLInputElement>("shortcut-toggle").value = settings.keyboardShortcuts.toggleSidebar;
   byId<HTMLInputElement>("shortcut-search").value = settings.keyboardShortcuts.openSearch;

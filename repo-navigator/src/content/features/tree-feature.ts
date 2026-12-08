@@ -20,6 +20,7 @@ import { blobUrl, currentFilePath, safeExternalUrl, subtreeUrl } from "../tree/u
 import { TreeRenderer } from "../tree/renderer.js";
 import { loadTreeUiState, saveTreeUiState } from "../tree/ui-state.js";
 import { SearchIndex, type SearchResult } from "../search/index.js";
+import { countGeneratedPaths, isGeneratedPath } from "../../shared/generated-paths.js";
 import { SearchList } from "../search/ui.js";
 import { SearchPalette } from "../search/palette.js";
 import { findNode } from "../tree/view-model.js";
@@ -37,6 +38,8 @@ interface ActiveTree {
   signal: AbortSignal;
   searchIndex: SearchIndex | null;
   folderCount: number;
+  hideGenerated: boolean;
+  hiddenNotice: HTMLElement | null;
 }
 
 let active: ActiveTree | null = null;
@@ -110,9 +113,17 @@ function urlForNode(tree: ActiveTree, node: TreeNode): string {
 
 function refreshRows(tree: ActiveTree): void {
   tree.renderer.setRows(
-    flattenVisible(tree.root, { showDotFiles: true, expanded: tree.expanded }),
+    flattenVisible(tree.root, {
+      showDotFiles: true,
+      expanded: tree.expanded,
+      hideGenerated: tree.hideGenerated,
+    }),
     (row) => urlForNode(tree, row.node),
   );
+  if (tree.hiddenNotice) {
+    const count = tree.hideGenerated ? countGeneratedPaths(tree.root) : 0;
+    tree.hiddenNotice.textContent = count > 0 ? `${count} generated paths hidden` : "";
+  }
 }
 
 async function loadLazyDirectory(tree: ActiveTree, row: FlatRow): Promise<void> {
@@ -261,9 +272,16 @@ async function mountTree(ctx: FeatureContext): Promise<void> {
     signal: ctx.signal,
     searchIndex: null,
     folderCount: 0,
+    hideGenerated: settings.hideGeneratedPaths,
+    hiddenNotice: null,
   };
 
-  const searchIndex = new SearchIndex();
+  const hiddenNotice = el("div", {
+    class: "hidden-notice",
+    role: "status",
+    "data-testid": "generated-hidden-notice",
+  });
+  const searchIndex = new SearchIndex(settings.hideGeneratedPaths ? isGeneratedPath : undefined);
   searchIndex.rebuildFrom(root);
   const folderCount = countFolders(root);
   active.searchIndex = searchIndex;
@@ -285,7 +303,8 @@ async function mountTree(ctx: FeatureContext): Promise<void> {
     },
   });
   searchContainer.append(coverage);
-  shell.contentRoot.append(searchInput, searchContainer);
+  shell.contentRoot.append(hiddenNotice, searchInput, searchContainer);
+  active.hiddenNotice = hiddenNotice;
 
   const showTree = (): void => {
     searchContainer.style.display = "none";
@@ -305,7 +324,7 @@ async function mountTree(ctx: FeatureContext): Promise<void> {
       treeResponse.mode === "lazy"
         ? `Searching ${active.folderCount} loaded folders, not the whole repository.`
         : "";
-    searchList.setResults(searchIndex.search(query));
+    searchList.setResults(active.searchIndex?.search(query) ?? []);
   };
   searchInput.addEventListener("input", runSearch);
   searchInput.addEventListener("keydown", (event) => {
@@ -379,6 +398,12 @@ async function mountTree(ctx: FeatureContext): Promise<void> {
   if (!removeSettingsSubscription) {
     removeSettingsSubscription = subscribeToSettings((next) => {
       active?.renderer.setCompactRows(next.compactRows);
+      if (active && active.hideGenerated !== next.hideGeneratedPaths) {
+        active.hideGenerated = next.hideGeneratedPaths;
+        active.searchIndex = new SearchIndex(next.hideGeneratedPaths ? isGeneratedPath : undefined);
+        active.searchIndex.rebuildFrom(active.root);
+        refreshRows(active);
+      }
     });
   }
 }

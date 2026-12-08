@@ -85,3 +85,6 @@ One line per key module: `path` · purpose and main exports. Update it in the st
 - `.github/workflows/release.yml` (repo root) · on `v*` tags: all checks, package, verify:package, then the tag's release page gets artifacts/*.zip attached via the GitHub CLI (contents:write)
 - `.github/dependabot.yml` (repo root) · weekly npm (directory /repo-navigator) and github-actions updates
 - `.github/ISSUE_TEMPLATE/` + `.github/PULL_REQUEST_TEMPLATE.md` (repo root) · bug/feature templates and a PR checklist with the full local gate
+- `src/shared/generated-paths.ts` \u00b7 P20 built-in generated/vendor pattern list: `isGeneratedPath` (segments anywhere / lockfile names / .min.js/.min.css suffixes) and `countGeneratedPaths` (hidden top-level entries, no descent)
+- `tests/e2e/generated-filter.spec.ts` \u00b7 3 P20 E2E on the generated-repo mock fixture: default-off, live toggle with count notice + search filtering + re-enable, index after lazy loads
+- `tests/unit/generated-paths.test.ts` \u00b7 matcher, tree filter + renumbering, count, search-index exclusion, settings default

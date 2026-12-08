@@ -6,6 +6,7 @@ import type {
   TreeEntry,
   TreeNode,
 } from "../../shared/models.js";
+import { isGeneratedPath } from "../../shared/generated-paths.js";
 
 export type TreeKind = "directory" | "file" | "submodule" | "symlink";
 
@@ -83,11 +84,15 @@ function isVisible(node: TreeNode, showDotFiles: boolean): boolean {
 
 export function flattenVisible(
   root: DirectoryNode,
-  options: { showDotFiles: boolean; expanded: Set<string> },
+  options: { showDotFiles: boolean; expanded: Set<string>; hideGenerated?: boolean },
 ): FlatRow[] {
   const rows: FlatRow[] = [];
   const walk = (node: DirectoryNode, depth: number, level: number): void => {
-    const visibleChildren = node.children.filter((child) => isVisible(child, options.showDotFiles));
+    const visibleChildren = node.children.filter(
+      (child) =>
+        isVisible(child, options.showDotFiles) &&
+        !(options.hideGenerated && isGeneratedPath(child.path)),
+    );
     for (let i = 0; i < visibleChildren.length; i++) {
       const child: TreeNode = visibleChildren[i]!;
       const expanded = child.kind === "directory" && options.expanded.has(child.path);

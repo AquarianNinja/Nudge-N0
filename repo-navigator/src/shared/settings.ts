@@ -26,6 +26,8 @@ export interface Settings {
   prChangedFilesTree: boolean;
   /** Recent-files module (spec/06): local, bounded, clearable. */
   recentFilesEnabled: boolean;
+  /** Hide generated/vendor paths in the tree and search (P20); off by default. */
+  hideGeneratedPaths: boolean;
   keyboardShortcuts: KeyboardShortcuts;
   /** Tree-cache budget in bytes; the cache enforces it (P05). */
   cacheSizeBytes: number;
@@ -50,6 +52,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showDotFiles: true,
   prChangedFilesTree: true,
   recentFilesEnabled: true,
+  hideGeneratedPaths: false,
   keyboardShortcuts: {
     toggleSidebar: "Ctrl+Shift+E",
     openSearch: "Ctrl+Shift+P",
@@ -109,6 +112,7 @@ export function migrateSettings(stored: unknown): Settings {
     showDotFiles: asBoolean(stored.showDotFiles, DEFAULT_SETTINGS.showDotFiles),
     prChangedFilesTree: asBoolean(stored.prChangedFilesTree, DEFAULT_SETTINGS.prChangedFilesTree),
     recentFilesEnabled: asBoolean(stored.recentFilesEnabled, DEFAULT_SETTINGS.recentFilesEnabled),
+    hideGeneratedPaths: asBoolean(stored.hideGeneratedPaths, DEFAULT_SETTINGS.hideGeneratedPaths),
     keyboardShortcuts: {
       toggleSidebar: asShortcut(
         shortcuts.toggleSidebar,

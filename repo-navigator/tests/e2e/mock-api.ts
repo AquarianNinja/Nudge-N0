@@ -128,6 +128,37 @@ route("GET", /^\/repos\/([^/]+)\/([^/]+)$/, (_req, res) => {
   );
 });
 
+const GENERATED_COMMIT_SHA = "c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9";
+
+route("GET", /^\/repos\/octocat\/generated-repo$/, (_req, res) => {
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(
+    JSON.stringify({
+      default_branch: "main",
+      full_name: "octocat/generated-repo",
+      private: false,
+    }),
+  );
+});
+
+route("GET", /^\/repos\/octocat\/generated-repo\/git\/matching-refs\/heads\/.+$/, (_req, res) => {
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(
+    JSON.stringify([
+      { ref: "refs/heads/main", object: { sha: GENERATED_COMMIT_SHA, type: "commit" } },
+    ]),
+  );
+});
+
+route(
+  "GET",
+  new RegExp(`^/repos/octocat/generated-repo/git/commits/${GENERATED_COMMIT_SHA}$`),
+  (_req, res) => {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ sha: GENERATED_COMMIT_SHA, tree: { sha: GENERATED_TREE_SHA } }));
+  },
+);
+
 const COMMIT_SHA = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const TREE_SHA = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 
@@ -186,6 +217,48 @@ route("GET", new RegExp(`^/repos/[^/]+/[^/]+/git/trees/${TREE_SHA}$`), (_req, re
     }),
   );
 });
+
+/**
+ * Generated/vendor repository (P20): tree mixing source paths with generated
+ * and vendor paths, so the hide-generated filter can be exercised end to end.
+ */
+const GENERATED_TREE_SHA = "c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0";
+
+route(
+  "GET",
+  new RegExp(`^/repos/octocat/generated-repo/git/trees/${GENERATED_TREE_SHA}$`),
+  (_req, res) => {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(
+      JSON.stringify({
+        sha: GENERATED_TREE_SHA,
+        truncated: false,
+        tree: [
+          { path: "src", mode: "040000", type: "tree", sha: "g1" },
+          { path: "src/app.ts", mode: "100644", type: "blob", sha: "gf1", size: 10 },
+          { path: "README.md", mode: "100644", type: "blob", sha: "gf2", size: 12 },
+          { path: "node_modules", mode: "040000", type: "tree", sha: "g2" },
+          { path: "node_modules/left-pad", mode: "040000", type: "tree", sha: "g3" },
+          {
+            path: "node_modules/left-pad/index.js",
+            mode: "100644",
+            type: "blob",
+            sha: "gf3",
+            size: 20,
+          },
+          { path: "dist", mode: "040000", type: "tree", sha: "g4" },
+          { path: "dist/bundle.min.js", mode: "100644", type: "blob", sha: "gf4", size: 30 },
+          { path: "build", mode: "040000", type: "tree", sha: "g5" },
+          { path: "build/output.js", mode: "100644", type: "blob", sha: "gf5", size: 40 },
+          { path: "vendor", mode: "040000", type: "tree", sha: "g6" },
+          { path: "vendor/autoload.php", mode: "100644", type: "blob", sha: "gf6", size: 50 },
+          { path: "package-lock.json", mode: "100644", type: "blob", sha: "gf7", size: 60 },
+          { path: "yarn.lock", mode: "100644", type: "blob", sha: "gf8", size: 70 },
+        ],
+      }),
+    );
+  },
+);
 
 /** Pull-request changed files: PR 42 (small, all statuses) and PR 43 (truncated). */
 const PR42_FILES = [

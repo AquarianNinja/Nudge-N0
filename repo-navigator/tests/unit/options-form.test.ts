@@ -22,6 +22,7 @@ function formValues(overrides: Partial<OptionsFormValues> = {}): OptionsFormValu
     autoRevealCurrentFile: DEFAULT_SETTINGS.autoRevealCurrentFile,
     compactRows: DEFAULT_SETTINGS.compactRows,
     showDotFiles: DEFAULT_SETTINGS.showDotFiles,
+    hideGeneratedPaths: DEFAULT_SETTINGS.hideGeneratedPaths,
     prChangedFilesTree: DEFAULT_SETTINGS.prChangedFilesTree,
     toggleSidebar: DEFAULT_SETTINGS.keyboardShortcuts.toggleSidebar,
     openSearch: DEFAULT_SETTINGS.keyboardShortcuts.openSearch,

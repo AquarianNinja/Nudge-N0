@@ -5,6 +5,7 @@ A clean-room Manifest V3 Chrome extension that adds an IDE-like repository navig
 ![screenshot placeholder — add a screenshot of the sidebar on a github.com repository](docs/screenshot-placeholder.png)
 
 - Works signed-out on public repositories (unauthenticated GitHub API, 60 req/h core limit).
+- Optional filter that hides generated and vendor paths (`node_modules/`, `vendor/`, `dist/`, `build/`, `*.min.js`/`*.min.css`, lockfiles) from the tree and search; off by default, toggled in the options page, with a visible hidden-count notice.
 - Optional personal-access token for higher rate limits; the token never leaves the extension's privileged storage except toward `api.github.com`.
 - No analytics, no telemetry, no remote code. All requests go to `https://api.github.com`.
 
