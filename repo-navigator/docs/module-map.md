@@ -42,6 +42,7 @@ One line per key module: `path` · purpose and main exports. Update it in the st
 - `src/background/api/rate-limit-controller.ts` · per-host rate state from documented headers; pause-while-limited snapshots
 - `src/background/api/request-coalescer.ts` · identical in-flight requests share one fetch
 - `src/background/api/concurrency-limiter.ts` · bounded concurrent request queue
+- `docs/security.md` · threat-model table (one row per spec threat: risk, mitigation, test)
 - `src/background/api/redact.ts` · redactText/redactHeaders/redactError for every log and diagnostic path
 - `src/background/data/normalize.ts` · Git Trees DTO → domain normalization, folders-first natural ordering, truncated→lazy TreeResponse
 - `src/background/data/ref-resolver.ts` · D5 resolution: candidate prefixes, matching-refs heads/tags, segment-boundary matching, tag peel, SHA refs, default-branch fallback, ref cache
@@ -58,7 +59,7 @@ One line per key module: `path` · purpose and main exports. Update it in the st
 - `src/content/sidebar/shortcuts.ts` · shortcut parsing/matching + typing-target guard, `installShortcut`
 - `src/content/features/sidebar-feature.ts` · sidebar singleton: `getSidebarShell`/`whenSidebarShell`, RESOLVE_REF + GET_STATUS header, orphan cleanup
 - `src/content/tree/view-model.ts` · `buildTree` (sorted hierarchy), `flattenVisible` (FlatRow with aria set/pos), `markLazy`, `mergeLazyChildren`, `findNode`
-- `src/content/tree/urls.ts` · `treeUrl`/`blobUrl`/`subtreeUrl` (per-segment encoding), `currentFilePath`
+- `src/content/tree/urls.ts` · per-segment-encoded GitHub URL builders (tree/blob/raw/blame/commits), `safeExternalUrl` scheme guard, `currentFilePath`
 - `src/content/tree/ui-state.ts` · expanded-set + scroll persistence under `treeUiState` with LRU trim (20 repos)
 - `src/content/tree/renderer.ts` · D6 windowed renderer: row pool keyed by index, spacer + absolute rows, overscan, folder loading/error states, keyboard (arrows/Home/End/type-ahead, focusin sync)
 - `src/content/features/tree-feature.ts` · tree mount: await sidebar shell, GET_REPOSITORY_TREE, lazy GET_DIRECTORY_TREE on expand, highlight + auto-reveal current blob, state persistence

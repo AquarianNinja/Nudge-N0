@@ -59,6 +59,21 @@ export function historyUrl(identity: RepositoryIdentity, refName: string, path: 
   return fileViewUrl(identity, refName, path, "commits");
 }
 
+/**
+ * URL-scheme injection guard (spec/07): API-provided URLs (for example
+ * submodule links) are used only when they are https: on github.com; anything
+ * else (javascript:, data:, http:, another host) falls back to the built URL.
+ */
+export function safeExternalUrl(candidate: string, fallback: string): string {
+  try {
+    const url = new URL(candidate);
+    if (url.protocol === "https:" && url.hostname === "github.com") return url.href;
+  } catch {
+    /* fall through to the fallback */
+  }
+  return fallback;
+}
+
 /** The file path on a blob route: the URL ref text minus the resolved ref. */
 export function currentFilePath(refText: string, refName: string): string | null {
   if (refText === refName) return null;

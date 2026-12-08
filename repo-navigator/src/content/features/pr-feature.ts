@@ -33,7 +33,7 @@ function renderRow(
       "div",
       {
         class: "pr-row pr-dir",
-        role: "button",
+        role: "treeitem",
         "aria-expanded": "true",
         "aria-level": String(depth + 1),
         "data-path": row.path,

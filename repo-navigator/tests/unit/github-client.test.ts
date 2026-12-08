@@ -202,6 +202,17 @@ describe("github client request building", () => {
     expect(headers.Authorization).toBe("Bearer github_pat_candidate");
   });
 
+  it("validates against the GitHub Enterprise host with that host's base URL", async () => {
+    const { client, fetchMock } = makeClient([jsonResponse(200, {}, BASE_HEADERS)]);
+    const result = await client.validateToken("ghe.example.com", "ghp_enterprisetoken123456");
+    expect(result.ok).toBe(true);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://ghe.example.com/api/v3/rate_limit");
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    expect((init.headers as Record<string, string>).Authorization).toBe(
+      "Bearer ghp_enterprisetoken123456",
+    );
+  });
+
   it("maps a rejected candidate token to auth_required", async () => {
     const { client } = makeClient([jsonResponse(401, { message: "Bad credentials" })]);
     const result = await client.validateToken("github.com", "github_pat_candidate");

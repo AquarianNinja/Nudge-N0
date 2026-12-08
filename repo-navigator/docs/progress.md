@@ -4,8 +4,8 @@ Keep this file under about 100 lines: overwrite "Now" and keep only the last 15 
 
 ## Now
 
-- Step: P16, done
-- Next action: run prompts/P17-hardening.md
+- Step: P17, done
+- Next action: run prompts/P18-packaging-and-ci.md
 - Failing checks: none
 
 ## Steps
@@ -28,7 +28,7 @@ Keep this file under about 100 lines: overwrite "Now" and keep only the last 15 
 | P14  | PR changed-files tree              | done                  | feat: pull-request changed-files tree   |
 | P15  | Options page and token             | done                  | feat: options page and token            |
 | P16  | Feature modules                    | done                  | feat: feature modules for files         |
-| P17  | Hardening                          | todo                  |                                         |
+| P17  | Hardening                          | done                  | fix: hardening findings                 |
 | P18  | Packaging and CI                   | todo                  |                                         |
 | P19  | Docs, acceptance, final report     | todo                  |                                         |
 | P20  | Optional filter                    | todo                  |                                         |
@@ -61,6 +61,7 @@ Status values: todo · in progress (task n) · done · blocked (reason)
 
 ## Log
 
+- 2026-12-08 · P17 · hardening: docs/security.md threat table (one row per spec threat: risk, mitigation, test); security tests — unit (safeExternalUrl rejects javascript:/data:/http/foreign-host URLs for API-provided submodule links, el() renders hostile names as inert text nodes, entities not parsed, token-shaped strings redacted, GHE validateToken host isolation) and E2E (page world has no chrome.runtime, unknown/garbage messages rejected, saved token absent from chrome.storage.local and cleared from the input, hostile-name repo renders zero img/script with __pwned unset); a11y — axe on options page and PR tree in light+dark, search-results scan, reduced-motion transition check, 200% page-scale control visibility; fixed real findings: PR directory rows used role=button with aria-level inside role=tree (now role=treeitem), submodule URLs now scheme-guarded; performance — search latency row filled (33.8 ms worst of 5 on 100k paths, within the ~50 ms budget) and content bundle re-recorded (59.1 KB, up from 39.2 KB at P12); 162 unit + 52 E2E green, verify:package OK
 - 2026-12-08 · P16 · feature modules: verified the github.com URL forms (permalink commit-pinned blob URL + raw from GitHub's own API fields, blame and history from live page fetches; sources and 2026-12-08 date recorded in docs/api.md); new modules with own ids/predicates/mounts/cleanups — reveal current file (toolbar button, configurable shortcut, auto-reveal moved out of tree-feature behind a TreeHandle), copy repository-relative path, copy commit-pinned permalink (no extra request), raw/blame/history links, recent files per repository (local chrome.storage, bounded 10/repo + 20 repos, clearable from the options page, recorded on blob visits); clipboard via navigator.clipboard inside the click gesture with aria-live announcements; settings gained recentFilesEnabled (v2 default true); 6 new unit + 4 new E2E; also cleaned stray heredoc text that had leaked into the sidebar CSS template; 154 unit + 43 E2E green, verify:package OK
 - 2026-12-08 · P15 · options page and token: all nine spec sections bound to the settings store with live updates in open tabs (verified E2E: compact-rows resize in an open fixture tab without reload); token validate (one documented GET /rate_limit through the worker, coalescer bypassed so candidate tokens are never shared), save (new credentialSlotId, previous slot purged), delete (purges credential-scoped cache) — extension-page-only sender guard so content scripts cannot invoke token operations, token never rendered back; plain-language explanation, exact permissions (none required), link to GitHub's guide; cache usage + Clear cache via CLEAR_CACHE, diagnostics toggle documented as local-console-only and redacted; accessible labels, keyboard operation, visible focus, aria-live status regions; 15 new unit + 6 new E2E; settings-across-worker-restart marked Needs manual check; 148 unit + 39 E2E green, verify:package OK
 - 2026-12-08 · P14 · PR changed-files tree: buildPrTree hierarchy with folder rollups (+/−/file counts), per-file status badge as text+color (never color alone), rename previous path, native diff link via dom-adapter (sha-256 anchor, files-view fallback), manual refresh control, no polling, partial-coverage notice at the documented 3000-file max; paginated mock (PR 42 with renamed/removed/added/modified, PR 43 with 3000 files); sidebar isApplicable extended to pull-request routes (it previously never mounted there); 6 unit + 5 E2E; 133 unit + 33 E2E green

@@ -148,6 +148,30 @@ route("GET", new RegExp(`^/repos/[^/]+/[^/]+/git/commits/${COMMIT_SHA}$`), (_req
   res.end(JSON.stringify({ sha: COMMIT_SHA, tree: { sha: TREE_SHA } }));
 });
 
+/**
+ * Hostile-name repository (P17): file names that look like markup must render
+ * as inert text in the sidebar. Repo-specific route, so it must precede the
+ * generic tree route.
+ */
+const EVIL_NAMES = ["<img src=x onerror=window.__pwned=1>.ts", "&<>\"'.md", "<script>alert(1).txt"];
+
+route("GET", new RegExp(`^/repos/octocat/evil/git/trees/${TREE_SHA}$`), (_req, res) => {
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(
+    JSON.stringify({
+      sha: TREE_SHA,
+      truncated: false,
+      tree: EVIL_NAMES.map((name, index) => ({
+        path: name,
+        mode: "100644",
+        type: "blob",
+        sha: `e${index}`,
+        size: 10,
+      })),
+    }),
+  );
+});
+
 route("GET", new RegExp(`^/repos/[^/]+/[^/]+/git/trees/${TREE_SHA}$`), (_req, res) => {
   res.writeHead(200, { "content-type": "application/json" });
   res.end(

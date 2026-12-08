@@ -16,7 +16,7 @@ import {
   mergeLazyChildren,
   type FlatRow,
 } from "../tree/view-model.js";
-import { blobUrl, currentFilePath, subtreeUrl } from "../tree/urls.js";
+import { blobUrl, currentFilePath, safeExternalUrl, subtreeUrl } from "../tree/urls.js";
 import { TreeRenderer } from "../tree/renderer.js";
 import { loadTreeUiState, saveTreeUiState } from "../tree/ui-state.js";
 import { SearchIndex, type SearchResult } from "../search/index.js";
@@ -103,7 +103,7 @@ function urlForNode(tree: ActiveTree, node: TreeNode): string {
   const refName = tree.ref.name;
   if (node.kind === "directory") return subtreeUrl(tree.identity, refName, node.path);
   if (node.kind === "submodule") {
-    return node.url ?? subtreeUrl(tree.identity, refName, node.path);
+    return safeExternalUrl(node.url ?? "", subtreeUrl(tree.identity, refName, node.path));
   }
   return blobUrl(tree.identity, refName, node.path);
 }
