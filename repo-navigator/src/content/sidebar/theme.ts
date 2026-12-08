@@ -314,8 +314,49 @@ a.pr-row:hover { background: var(--bgColor-muted, #f6f8fa); }
   font-size: 12px;
   color: var(--fgColor-muted, #59636e);
 }
-EOF
-python3 - <<'EOF'
-# add pr styles before .resize-handle in the css string to keep search styles together? appended at end is fine
-EOF
-`;
+.file-links {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.file-links a {
+  color: var(--fgColor-accent, #0969da);
+  text-decoration: none;
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--borderColor-default, #d0d7de);
+}
+.file-links a:hover { background: var(--bgColor-muted, #f6f8fa); }
+.file-links a:focus-visible {
+  outline: 2px solid var(--focus-outlineColor, #0969da);
+  outline-offset: 1px;
+}
+.recent-files {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--borderColor-default, #d0d7de);
+}
+.recent-heading {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fgColor-muted, #59636e);
+  margin-bottom: 2px;
+}
+.recent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.recent-list a {
+  display: block;
+  color: var(--fgColor-accent, #0969da);
+  text-decoration: none;
+  font-size: 12px;
+  padding: 1px 0;
+  overflow-wrap: anywhere;
+}
+.recent-list a:hover { text-decoration: underline; }
+.recent-list a:focus-visible {
+  outline: 2px solid var(--focus-outlineColor, #0969da);
+  outline-offset: 1px;
+}`;

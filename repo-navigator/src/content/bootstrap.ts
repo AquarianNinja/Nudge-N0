@@ -5,6 +5,11 @@ import { FeatureRegistry, RouteLifecycleManager, type Feature } from "./route-li
 import { sidebarFeature } from "./features/sidebar-feature.js";
 import { treeFeature } from "./features/tree-feature.js";
 import { prFeature } from "./features/pr-feature.js";
+import { revealFeature } from "./features/reveal-feature.js";
+import { copyPathFeature } from "./features/copy-path-feature.js";
+import { permalinkFeature } from "./features/permalink-feature.js";
+import { fileLinksFeature } from "./features/file-links-feature.js";
+import { recentFilesFeature } from "./features/recent-files-feature.js";
 
 export {};
 
@@ -12,6 +17,11 @@ async function main(): Promise<void> {
   const registry = new FeatureRegistry();
   registry.register(sidebarFeature);
   registry.register(treeFeature);
+  registry.register(revealFeature);
+  registry.register(copyPathFeature);
+  registry.register(permalinkFeature);
+  registry.register(fileLinksFeature);
+  registry.register(recentFilesFeature);
   registry.register(prFeature);
   registry.register(treeStatusFeature);
   const manager = new RouteLifecycleManager(registry);

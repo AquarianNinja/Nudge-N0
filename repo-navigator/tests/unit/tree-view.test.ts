@@ -7,7 +7,14 @@ import {
   markLazy,
   mergeLazyChildren,
 } from "../../src/content/tree/view-model.js";
-import { blobUrl, currentFilePath, treeUrl } from "../../src/content/tree/urls.js";
+import {
+  blameUrl,
+  blobUrl,
+  currentFilePath,
+  historyUrl,
+  rawUrl,
+  treeUrl,
+} from "../../src/content/tree/urls.js";
 import type { TreeEntry } from "../../src/shared/models.js";
 
 const entries: TreeEntry[] = [
@@ -105,6 +112,21 @@ describe("tree URLs", () => {
   it("keeps leading-dot names intact", () => {
     expect(blobUrl(identity, "main", ".github/workflows/ci.yml")).toBe(
       "https://github.com/octocat/hello-world/blob/main/.github/workflows/ci.yml",
+    );
+  });
+
+  it("builds raw, blame, and history URLs with the same encoding rules", () => {
+    expect(rawUrl(identity, "main", "src/app.ts")).toBe(
+      "https://github.com/octocat/hello-world/raw/main/src/app.ts",
+    );
+    expect(blameUrl(identity, "feature/x", "docs/a b.md")).toBe(
+      "https://github.com/octocat/hello-world/blame/feature/x/docs/a%20b.md",
+    );
+    expect(historyUrl(identity, "main", "weird#?%.md")).toBe(
+      "https://github.com/octocat/hello-world/commits/main/weird%23%3F%25.md",
+    );
+    expect(rawUrl(identity, "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d", "README")).toBe(
+      "https://github.com/octocat/hello-world/raw/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d/README",
     );
   });
 

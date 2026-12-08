@@ -14,6 +14,7 @@ import {
   tokenResultMessage,
   type OptionsFormValues,
 } from "./form.js";
+import { clearRecentFiles, defaultRecentFilesArea } from "../shared/recent-files.js";
 
 function byId<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -155,6 +156,17 @@ function wireCacheButtons(): void {
   });
 }
 
+function wireRecentFilesButton(): void {
+  byId<HTMLButtonElement>("recent-clear").addEventListener("click", () => {
+    void (async () => {
+      const area = defaultRecentFilesArea();
+      if (!area) return;
+      await clearRecentFiles(area);
+      setStatus("cache-status", "Recent files cleared.");
+    })();
+  });
+}
+
 function start(): void {
   void (async () => {
     fillForm(await getSettings());
@@ -162,6 +174,7 @@ function start(): void {
   wireSettings();
   wireTokenButtons();
   wireCacheButtons();
+  wireRecentFilesButton();
   void refreshCacheStatus();
 }
 

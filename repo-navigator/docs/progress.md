@@ -4,8 +4,8 @@ Keep this file under about 100 lines: overwrite "Now" and keep only the last 15 
 
 ## Now
 
-- Step: P15, done
-- Next action: run prompts/P16-feature-modules.md
+- Step: P16, done
+- Next action: run prompts/P17-hardening.md
 - Failing checks: none
 
 ## Steps
@@ -27,7 +27,7 @@ Keep this file under about 100 lines: overwrite "Now" and keep only the last 15 
 | P13  | Search                             | done                  | feat: fuzzy search and palette          |
 | P14  | PR changed-files tree              | done                  | feat: pull-request changed-files tree   |
 | P15  | Options page and token             | done                  | feat: options page and token            |
-| P16  | Feature modules                    | todo                  |                                         |
+| P16  | Feature modules                    | done                  | feat: feature modules for files         |
 | P17  | Hardening                          | todo                  |                                         |
 | P18  | Packaging and CI                   | todo                  |                                         |
 | P19  | Docs, acceptance, final report     | todo                  |                                         |
@@ -41,10 +41,11 @@ Status values: todo · in progress (task n) · done · blocked (reason)
 
 ## Unverified
 
-- github.com URL forms for permalink/raw/blame/history and the PR diff anchor (page behavior; deliberately deferred to P16/P14, links omitted if unverifiable there)
+- PR diff anchor page DOM (the files-view link and sha-256 anchor fallback are implemented; anchor rendering on github.com itself not verified)
 - GitHub's own single-key shortcut list (page behavior; collision check deferred to P10/P11)
 - Playwright route interception of requests made by the extension service worker (D9 primary path; fallback defined)
 - Content-script re-injection timing for new tabs right after chrome.runtime.reload() in the harness (orphan cleanup itself is E2E-tested; recovery is manual checklist G)
+- Single-key shortcut collision check now partially resolved by URL verification; the reveal/copy toolbar and links were checked against the fixture pages only
 - Settings survive a service-worker restart (Needs manual check: Playwright cannot restart the worker; handlers are stateless — settings and the token live in chrome.storage.local/IndexedDB and are re-read per message, and options-page reload persistence is E2E-tested)
 
 ## Open questions for the user
@@ -60,6 +61,7 @@ Status values: todo · in progress (task n) · done · blocked (reason)
 
 ## Log
 
+- 2026-12-08 · P16 · feature modules: verified the github.com URL forms (permalink commit-pinned blob URL + raw from GitHub's own API fields, blame and history from live page fetches; sources and 2026-12-08 date recorded in docs/api.md); new modules with own ids/predicates/mounts/cleanups — reveal current file (toolbar button, configurable shortcut, auto-reveal moved out of tree-feature behind a TreeHandle), copy repository-relative path, copy commit-pinned permalink (no extra request), raw/blame/history links, recent files per repository (local chrome.storage, bounded 10/repo + 20 repos, clearable from the options page, recorded on blob visits); clipboard via navigator.clipboard inside the click gesture with aria-live announcements; settings gained recentFilesEnabled (v2 default true); 6 new unit + 4 new E2E; also cleaned stray heredoc text that had leaked into the sidebar CSS template; 154 unit + 43 E2E green, verify:package OK
 - 2026-12-08 · P15 · options page and token: all nine spec sections bound to the settings store with live updates in open tabs (verified E2E: compact-rows resize in an open fixture tab without reload); token validate (one documented GET /rate_limit through the worker, coalescer bypassed so candidate tokens are never shared), save (new credentialSlotId, previous slot purged), delete (purges credential-scoped cache) — extension-page-only sender guard so content scripts cannot invoke token operations, token never rendered back; plain-language explanation, exact permissions (none required), link to GitHub's guide; cache usage + Clear cache via CLEAR_CACHE, diagnostics toggle documented as local-console-only and redacted; accessible labels, keyboard operation, visible focus, aria-live status regions; 15 new unit + 6 new E2E; settings-across-worker-restart marked Needs manual check; 148 unit + 39 E2E green, verify:package OK
 - 2026-12-08 · P14 · PR changed-files tree: buildPrTree hierarchy with folder rollups (+/−/file counts), per-file status badge as text+color (never color alone), rename previous path, native diff link via dom-adapter (sha-256 anchor, files-view fallback), manual refresh control, no polling, partial-coverage notice at the documented 3000-file max; paginated mock (PR 42 with renamed/removed/added/modified, PR 43 with 3000 files); sidebar isApplicable extended to pull-request routes (it previously never mounted there); 6 unit + 5 E2E; 133 unit + 33 E2E green
 - 2026-12-08 · P13 · search: O(n) SearchIndex over loaded paths, extended incrementally as lazy folders load; own fuzzy matcher (names weighted above paths, word-start/consecutive bonuses, match ranges); sticky sidebar field + compact palette on the configurable Ctrl+Shift+P shortcut; arrows/Enter navigation, Escape restores focus (shadow-root aware); <mark> range highlighting; lazy coverage notice ("Searching N loaded folders, not the whole repository"); 7 E2E incl. no-network-while-searching assertion; per-keystroke latency on 100k paths = 30.1 ms worst (recorded); 127 unit + 28 E2E green

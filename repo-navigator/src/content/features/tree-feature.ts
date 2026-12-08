@@ -2,7 +2,12 @@ import type { Feature, FeatureContext } from "../route-lifecycle.js";
 import { getSidebarShell, whenSidebarShell } from "./sidebar-feature.js";
 import { el } from "../dom.js";
 import { sendRequest } from "../../shared/messages.js";
-import type { DirectoryNode, ResolvedRef, TreeNode } from "../../shared/models.js";
+import type {
+  DirectoryNode,
+  RepositoryIdentity,
+  ResolvedRef,
+  TreeNode,
+} from "../../shared/models.js";
 import { loadSettings, subscribeToSettings } from "../settings-reader.js";
 import {
   buildTree,
@@ -37,6 +42,45 @@ interface ActiveTree {
 let active: ActiveTree | null = null;
 let removeSettingsSubscription: (() => void) | null = null;
 let removePaletteShortcut: (() => void) | null = null;
+
+/**
+ * What other feature modules may use once the tree for the current route is
+ * rendered. Revealing and the toolbar are shared through this handle so each
+ * module keeps its own id, predicate, mount, and cleanup.
+ */
+export interface TreeHandle {
+  identity: RepositoryIdentity;
+  ref: ResolvedRef;
+  filePath: string | null;
+  toolbar: HTMLElement;
+  reveal(path: string, announce: boolean): void;
+  highlightedPath(): string | null;
+}
+
+let currentHandle: TreeHandle | null = null;
+const readyWaiters = new Set<(handle: TreeHandle | null) => void>();
+
+function resolveWaiters(handle: TreeHandle | null): void {
+  for (const waiter of readyWaiters) waiter(handle);
+  readyWaiters.clear();
+}
+
+/** Resolves with the route's tree handle once rendered, or null on abort/error. */
+export function whenTreeReady(signal: AbortSignal): Promise<TreeHandle | null> {
+  if (currentHandle) return Promise.resolve(currentHandle);
+  return new Promise((resolve) => {
+    const onAbort = (): void => {
+      readyWaiters.delete(waiter);
+      resolve(null);
+    };
+    const waiter = (handle: TreeHandle | null): void => {
+      signal.removeEventListener("abort", onAbort);
+      resolve(handle);
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    readyWaiters.add(waiter);
+  });
+}
 
 function collectPaths(node: TreeNode, into: string[]): void {
   into.push(node.path);
@@ -166,6 +210,7 @@ async function mountTree(ctx: FeatureContext): Promise<void> {
   });
   if (ctx.signal.aborted) return;
   if (!response.ok) {
+    resolveWaiters(null);
     shell.setState("error", `Couldn't load the tree (${response.error.message}).`, () => {
       shell.setState("loading", "Loading repository tree…");
     });
@@ -217,21 +262,6 @@ async function mountTree(ctx: FeatureContext): Promise<void> {
     searchIndex: null,
     folderCount: 0,
   };
-
-  toolbar.append(
-    el(
-      "button",
-      {
-        type: "button",
-        "data-testid": "reveal-current-file",
-        onclick: () => {
-          const current = active?.renderer.getHighlightedPath();
-          if (current && active) revealPath(active, current, true);
-        },
-      },
-      ["Reveal current file"],
-    ),
-  );
 
   const searchIndex = new SearchIndex();
   searchIndex.rebuildFrom(root);
@@ -332,8 +362,19 @@ async function mountTree(ctx: FeatureContext): Promise<void> {
       : null;
   if (filePath) {
     renderer.highlight(filePath);
-    if (settings.autoRevealCurrentFile) revealPath(active, filePath, false);
   }
+
+  currentHandle = {
+    identity: ctx.route.identity,
+    ref: treeResponse.ref,
+    filePath,
+    toolbar,
+    reveal: (path, announce) => {
+      if (active) revealPath(active, path, announce);
+    },
+    highlightedPath: () => renderer.getHighlightedPath(),
+  };
+  resolveWaiters(currentHandle);
 
   if (!removeSettingsSubscription) {
     removeSettingsSubscription = subscribeToSettings((next) => {
@@ -352,6 +393,10 @@ export const treeFeature: Feature = {
     ctx.signal.addEventListener("abort", () => {
       removePaletteShortcut?.();
       removePaletteShortcut = null;
+      if (currentHandle) {
+        currentHandle = null;
+        resolveWaiters(null);
+      }
       if (active && active.signal === ctx.signal) {
         void saveTreeUiState(active.uiStateKey, {
           expanded: [...active.expanded],

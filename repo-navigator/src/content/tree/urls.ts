@@ -32,6 +32,33 @@ export function subtreeUrl(identity: RepositoryIdentity, refName: string, path: 
     : treeUrl(identity, refName, path);
 }
 
+/**
+ * File views verified in docs/api.md (2026-12-08): raw, blame, and history
+ * use the same `{view}/{ref}/{path}` shape as blob URLs.
+ */
+function fileViewUrl(
+  identity: RepositoryIdentity,
+  refName: string,
+  path: string,
+  view: "raw" | "blame" | "commits",
+): string {
+  return `https://github.com/${encodeURIComponent(identity.owner)}/${encodeURIComponent(
+    identity.repo,
+  )}/${view}/${encodeSegments(refName)}/${encodeSegments(path)}`;
+}
+
+export function rawUrl(identity: RepositoryIdentity, refName: string, path: string): string {
+  return fileViewUrl(identity, refName, path, "raw");
+}
+
+export function blameUrl(identity: RepositoryIdentity, refName: string, path: string): string {
+  return fileViewUrl(identity, refName, path, "blame");
+}
+
+export function historyUrl(identity: RepositoryIdentity, refName: string, path: string): string {
+  return fileViewUrl(identity, refName, path, "commits");
+}
+
 /** The file path on a blob route: the URL ref text minus the resolved ref. */
 export function currentFilePath(refText: string, refName: string): string | null {
   if (refText === refName) return null;

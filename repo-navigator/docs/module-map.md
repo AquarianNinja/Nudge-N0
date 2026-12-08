@@ -5,6 +5,12 @@ One line per key module: `path` · purpose and main exports. Update it in the st
 - `src/manifest.ts` · manifest source of truth; `buildManifest(version)` emits the baseline MV3 manifest
 - `src/shared/brand.ts` · every brand-like string (`BRAND`) so renaming is one edit
 - `src/content/bootstrap.ts` · content-script entry point: one RouteLifecycleManager, fixture tree-status feature, orphan cleanup after extension reload
+- `src/content/features/reveal-feature.ts` · reveal current file: auto-reveal, toolbar button, configurable shortcut (uses the tree-feature TreeHandle)
+- `src/content/features/copy-path-feature.ts` · copy repository-relative path via navigator.clipboard in the click gesture, aria-live announcement
+- `src/content/features/permalink-feature.ts` · copy a commit-pinned blob permalink (no extra request; uses the resolved ref)
+- `src/content/features/file-links-feature.ts` · raw/blame/history links with verified URL forms (docs/api.md)
+- `src/content/features/recent-files-feature.ts` · recent files per repository: bounded recording + sidebar list
+- `src/shared/recent-files.ts` · recent-files store over chrome.storage.local: dedupe, 10/repo + 20 repos bounds, clearable
 - `src/content/github/route-parser.ts` · github.com URL → `RouteContext`/`routeKey` (repo root, tree, blob, commit, pull request); ref text stays unresolved
 - `src/content/github/dom-adapter.ts` · GitHub page lookups (owner, repo, ref hint, main container), each with an "unknown" fallback
 - `src/content/route-lifecycle.ts` · `RouteLifecycleManager` (remount on routeKey change, one debounced observer, AbortSignal per mount) + `FeatureRegistry`

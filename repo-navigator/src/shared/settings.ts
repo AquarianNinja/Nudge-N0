@@ -24,6 +24,8 @@ export interface Settings {
   compactRows: boolean;
   showDotFiles: boolean;
   prChangedFilesTree: boolean;
+  /** Recent-files module (spec/06): local, bounded, clearable. */
+  recentFilesEnabled: boolean;
   keyboardShortcuts: KeyboardShortcuts;
   /** Tree-cache budget in bytes; the cache enforces it (P05). */
   cacheSizeBytes: number;
@@ -47,6 +49,7 @@ export const DEFAULT_SETTINGS: Settings = {
   compactRows: false,
   showDotFiles: true,
   prChangedFilesTree: true,
+  recentFilesEnabled: true,
   keyboardShortcuts: {
     toggleSidebar: "Ctrl+Shift+E",
     openSearch: "Ctrl+Shift+P",
@@ -105,6 +108,7 @@ export function migrateSettings(stored: unknown): Settings {
     compactRows: asBoolean(stored.compactRows, DEFAULT_SETTINGS.compactRows),
     showDotFiles: asBoolean(stored.showDotFiles, DEFAULT_SETTINGS.showDotFiles),
     prChangedFilesTree: asBoolean(stored.prChangedFilesTree, DEFAULT_SETTINGS.prChangedFilesTree),
+    recentFilesEnabled: asBoolean(stored.recentFilesEnabled, DEFAULT_SETTINGS.recentFilesEnabled),
     keyboardShortcuts: {
       toggleSidebar: asShortcut(
         shortcuts.toggleSidebar,
