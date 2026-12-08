@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Repo Navigator for GitHub",
+  "version": "0.1.0",
+  "description": "Adds an IDE-like repository navigator to GitHub: file tree, local search, file icons, and pull-request changed files.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.github.com/*"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://github.com/*"
+      ],
+      "js": [
+        "content/content-script.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_page": "options/options.html"
+}

@@ -9,6 +9,16 @@ A clean-room Manifest V3 Chrome extension that adds an IDE-like repository navig
 - Optional personal-access token for higher rate limits; the token never leaves the extension's privileged storage except toward `api.github.com`.
 - No analytics, no telemetry, no remote code. All requests go to `https://api.github.com`.
 
+## Install (prebuilt, no build step)
+
+The latest production build is committed to this repository:
+
+1. Download [`repo-navigator/artifacts/repo-navigator-for-github-v0.1.0.zip`](https://github.com/AquarianNinja/Nudge-N0/raw/main/repo-navigator/artifacts/repo-navigator-for-github-v0.1.0.zip).
+2. Unzip it; the folder contains `manifest.json` plus the runtime files.
+3. In Chrome: open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the unzipped folder.
+
+Alternatively, load `repo-navigator/dist/` from a repository checkout the same way.
+
 ## Install (from source)
 
 ```sh
