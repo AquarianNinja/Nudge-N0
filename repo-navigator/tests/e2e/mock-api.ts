@@ -14,6 +14,77 @@ export function route(method: string, pattern: RegExp, handler: Handler): void {
   routes.push({ method, pattern, handler });
 }
 
+const LAZY_COMMIT_SHA = "cccccccccccccccccccccccccccccccccccccccc";
+const LAZY_TREE_SHA = "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1";
+const DOCS_TREE_SHA = "d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2";
+
+/** Repo-specific routes must be registered before the generic ones. */
+route("GET", /^\/repos\/octocat\/lazy-repo$/, (_req, res) => {
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(
+    JSON.stringify({
+      default_branch: "main",
+      full_name: "octocat/lazy-repo",
+      private: false,
+    }),
+  );
+});
+
+route("GET", /^\/repos\/octocat\/lazy-repo\/git\/matching-refs\/heads\/.+$/, (_req, res) => {
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(
+    JSON.stringify([{ ref: "refs/heads/main", object: { sha: LAZY_COMMIT_SHA, type: "commit" } }]),
+  );
+});
+
+route(
+  "GET",
+  new RegExp(`^/repos/octocat/lazy-repo/git/commits/${LAZY_COMMIT_SHA}$`),
+  (_req, res) => {
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify({ sha: LAZY_COMMIT_SHA, tree: { sha: LAZY_TREE_SHA } }));
+  },
+);
+
+route("GET", new RegExp(`^/repos/octocat/lazy-repo/git/trees/${LAZY_TREE_SHA}$`), (_req, res) => {
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(
+    JSON.stringify({
+      sha: LAZY_TREE_SHA,
+      truncated: true,
+      tree: [
+        { path: "docs", mode: "040000", type: "tree", sha: DOCS_TREE_SHA },
+        { path: "README.md", mode: "100644", type: "blob", sha: "b1", size: 12 },
+      ],
+    }),
+  );
+});
+
+route("GET", new RegExp(`^/repos/octocat/lazy-repo/git/trees/${DOCS_TREE_SHA}$`), (_req, res) => {
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(
+    JSON.stringify({
+      sha: DOCS_TREE_SHA,
+      truncated: false,
+      tree: [
+        { path: "guide.md", mode: "100644", type: "blob", sha: "d3", size: 40 },
+        { path: "images", mode: "040000", type: "tree", sha: "d4" },
+      ],
+    }),
+  );
+});
+
+route("GET", new RegExp(`^/repos/octocat/lazy-repo/git/trees/d4$`), (_req, res) => {
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(
+    JSON.stringify({
+      sha: "d4",
+      truncated: false,
+      tree: [{ path: "logo.png", mode: "100644", type: "blob", sha: "d5", size: 300 }],
+    }),
+  );
+});
+
 /** Deterministic repository metadata for fixture repositories. */
 route("GET", /^\/repos\/([^/]+)\/([^/]+)$/, (_req, res) => {
   res.writeHead(200, { "content-type": "application/json" });

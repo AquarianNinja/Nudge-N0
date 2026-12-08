@@ -3,12 +3,14 @@ import type { RouteContext } from "../shared/models.js";
 import { getRefHint, getRepositoryName } from "./github/dom-adapter.js";
 import { FeatureRegistry, RouteLifecycleManager, type Feature } from "./route-lifecycle.js";
 import { sidebarFeature } from "./features/sidebar-feature.js";
+import { treeFeature } from "./features/tree-feature.js";
 
 export {};
 
 async function main(): Promise<void> {
   const registry = new FeatureRegistry();
   registry.register(sidebarFeature);
+  registry.register(treeFeature);
   registry.register(treeStatusFeature);
   const manager = new RouteLifecycleManager(registry);
   let mountCount = 0;

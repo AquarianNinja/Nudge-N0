@@ -8,6 +8,14 @@ import { installShortcut } from "../sidebar/shortcuts.js";
 let shell: SidebarShell | null = null;
 let removeShortcut: (() => void) | null = null;
 let removeSettingsSubscription: (() => void) | null = null;
+const shellWaiters: Array<(value: SidebarShell) => void> = [];
+
+export function whenSidebarShell(): Promise<SidebarShell> {
+  if (shell) return Promise.resolve(shell);
+  return new Promise((resolve) => {
+    shellWaiters.push(resolve);
+  });
+}
 
 function getShell(): SidebarShell {
   if (shell) return shell;
@@ -22,6 +30,7 @@ function getShell(): SidebarShell {
     },
   });
   document.body?.append(shell.host);
+  for (const resolve of shellWaiters.splice(0)) resolve(shell);
   return shell;
 }
 
@@ -110,6 +119,10 @@ async function mountSidebar(ctx: FeatureContext): Promise<void> {
   if (ctx.signal.aborted) return;
   activeShell.setState("empty", "Repository tree is not loaded yet.");
   activeShell.announce("Sidebar ready");
+}
+
+export function getSidebarShell(): SidebarShell | null {
+  return shell;
 }
 
 export const sidebarFeature: Feature = {

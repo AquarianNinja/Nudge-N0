@@ -96,11 +96,85 @@ export const SIDEBAR_CSS = `
 }
 .content {
   flex: 1 1 auto;
-  overflow: auto;
+  overflow: hidden;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.content > .tree {
+  flex: 1 1 auto;
   min-height: 0;
 }
+.toolbar {
+  display: flex;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--borderColor-default, #d0d7de);
+}
+.toolbar button {
+  border: 1px solid var(--borderColor-default, #d0d7de);
+  background: var(--bgColor-default, #ffffff);
+  color: var(--fgColor-default, #1f2328);
+  border-radius: 6px;
+  padding: 2px 8px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.toolbar button:hover { background: var(--bgColor-muted, #f6f8fa); }
+.toolbar button:focus-visible {
+  outline: 2px solid var(--focus-outlineColor, #0969da);
+  outline-offset: 1px;
+}
 .tree {
+  position: relative;
+  overflow: auto;
+  height: 100%;
   padding: 4px 0;
+  outline: none;
+}
+.tree-spacer {
+  position: relative;
+}
+.tree-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  color: var(--fgColor-default, #1f2328);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tree-row:hover { background: var(--bgColor-muted, #f6f8fa); }
+.tree-row:focus-visible {
+  outline: 2px solid var(--focus-outlineColor, #0969da);
+  outline-offset: -2px;
+}
+.tree-row[aria-selected="true"] {
+  background: var(--bgColor-accent-emphasis, #0969da);
+  color: var(--fgColor-onEmphasis, #ffffff);
+  font-weight: 600;
+}
+.row-toggle {
+  flex: 0 0 12px;
+  font-size: 10px;
+  color: var(--fgColor-muted, #59636e);
+}
+.row-icon {
+  flex: 0 0 14px;
+  display: inline-flex;
+}
+.row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row-folder-state {
+  font-size: 11px;
+  color: var(--fgColor-muted, #59636e);
 }
 .resize-handle {
   position: absolute;

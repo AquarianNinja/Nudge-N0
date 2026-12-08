@@ -41,3 +41,17 @@ One line per key module: `path` · purpose and main exports. Update it in the st
 - `scripts/gen-tree-fixture.mjs` · writes 100k-entry complete + truncated tree fixtures to tests/fixtures/generated/ (git-ignored)
 - `src/background/router.ts` · message router: sender + shape validation, 6 handlers, always Result, no credentials in responses
 - `tests/e2e/tree-fetch.spec.ts` · content script → worker → mock API tree fetch; GET_STATUS envelope shape
+- `src/content/dom.ts` · `el(tag, attrs, children)` element builder (no innerHTML; handlers via `on*` attrs)
+- `src/content/chrome-area.ts` · safe `chrome.storage.local` accessor (null when unavailable)
+- `src/content/settings-reader.ts` · `loadSettings`/`saveSettingsPatch`/`subscribeToSettings` for content scripts (D3)
+- `src/content/sidebar/theme.ts` · `SIDEBAR_CSS`: Primer custom properties with fallbacks, toolbar and virtualized `.tree-row` styles
+- `src/content/sidebar/shell.ts` · `createSidebarShell()`: shadow-DOM host, open/width persistence, resize separator, header/indicators, aria-live states
+- `src/content/sidebar/shortcuts.ts` · shortcut parsing/matching + typing-target guard, `installShortcut`
+- `src/content/features/sidebar-feature.ts` · sidebar singleton: `getSidebarShell`/`whenSidebarShell`, RESOLVE_REF + GET_STATUS header, orphan cleanup
+- `src/content/tree/view-model.ts` · `buildTree` (sorted hierarchy), `flattenVisible` (FlatRow with aria set/pos), `markLazy`, `mergeLazyChildren`, `findNode`
+- `src/content/tree/urls.ts` · `treeUrl`/`blobUrl`/`subtreeUrl` (per-segment encoding), `currentFilePath`
+- `src/content/tree/ui-state.ts` · expanded-set + scroll persistence under `treeUiState` with LRU trim (20 repos)
+- `src/content/tree/renderer.ts` · D6 windowed renderer: row pool keyed by index, spacer + absolute rows, overscan, folder loading/error states, keyboard (arrows/Home/End/type-ahead, focusin sync)
+- `src/content/features/tree-feature.ts` · tree mount: await sidebar shell, GET_REPOSITORY_TREE, lazy GET_DIRECTORY_TREE on expand, highlight + auto-reveal current blob, state persistence
+- `tests/e2e/tree.spec.ts` · 7 tree E2E: render/expand, native links, lazy merge, keyboard ARIA traversal, highlight/reveal, persistence, axe scan
+- `tests/unit/tree-view.test.ts` · unit tests: hierarchy sort, flatten/expand, dotfiles, lazy merge, URL encoding, `currentFilePath`

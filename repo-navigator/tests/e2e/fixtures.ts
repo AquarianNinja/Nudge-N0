@@ -125,5 +125,12 @@ export const test = base.extend<{ env: TestEnv }>({
   },
 });
 
+export async function resetExtensionStorage(env: TestEnv): Promise<void> {
+  const optionsPage = await env.context.newPage();
+  await optionsPage.goto(`chrome-extension://${env.extensionId}/options/options.html`);
+  await optionsPage.evaluate(() => chrome.storage.local.remove(["treeUiState", "settings"]));
+  await optionsPage.close();
+}
+
 export type { Page };
 export const expect = base.expect;
