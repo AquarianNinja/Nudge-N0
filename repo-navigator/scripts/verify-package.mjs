@@ -6,7 +6,6 @@
  * holds a package ZIP its contents must match dist/ exactly with no source
  * maps, no forbidden strings, and an identical manifest.
  */
-import { build } from "esbuild";
 import { readdir, readFile, rm, stat, mkdir } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
@@ -55,42 +54,14 @@ async function collectFiles(dir) {
 }
 
 async function buildProduction() {
-  await build({
-    entryPoints: [
-      "src/content/bootstrap.ts",
-      "src/background/service-worker.ts",
-      "src/options/options.ts",
-    ],
-    outdir: distDir,
-    bundle: true,
-    format: "esm",
-    target: ["chrome110"],
-    minify: true,
-    sourcemap: false,
-    logLevel: "warning",
-    absWorkingDir: rootDir,
-    define: { REPO_NAVIGATOR_TEST_API_BASE: "undefined" },
+  const buildRun = spawnSync("node", ["scripts/build.mjs", "--production"], {
+    cwd: rootDir,
+    stdio: "inherit",
   });
-  const manifestEntry = path.join(rootDir, "src", "manifest.ts");
-  const tmp = path.join(logsDir, "verify-manifest-tmp");
-  await build({
-    entryPoints: [manifestEntry],
-    outdir: tmp,
-    bundle: true,
-    format: "esm",
-    logLevel: "silent",
-    absWorkingDir: rootDir,
-    define: { REPO_NAVIGATOR_TEST_API_BASE: "undefined" },
-  });
-  const mod = await import(path.join(tmp, "manifest.js"));
-  const pkg = JSON.parse(await readFile(path.join(rootDir, "package.json"), "utf8"));
-  const { writeFile } = await import("node:fs/promises");
-  await mkdir(distDir, { recursive: true });
-  await writeFile(
-    path.join(distDir, "manifest.json"),
-    JSON.stringify(mod.buildManifest(pkg.version), null, 2),
-  );
-  await rm(tmp, { recursive: true, force: true });
+  if (buildRun.status !== 0) {
+    console.error(`verify:package FAILED: production build exited ${buildRun.status}`);
+    process.exit(buildRun.status ?? 1);
+  }
 }
 
 function checkManifestDocRows(manifest, docs, problems) {

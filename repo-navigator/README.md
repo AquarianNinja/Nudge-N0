@@ -1,10 +1,14 @@
 # Repo Navigator for GitHub
 
-A clean-room Manifest V3 Chrome extension that adds an IDE-like repository navigator to github.com: file tree, local search, semantic file icons, and pull-request changed files.
+A clean-room Manifest V3 Chrome extension that adds an IDE-like repository navigator to github.com: a file tree with semantic icons, local fuzzy search, and a pull-request changed-files tree.
 
-Status: in development (see `docs/progress.md`).
+![screenshot placeholder — add a screenshot of the sidebar on a github.com repository](docs/screenshot-placeholder.png)
 
-## Build and load unpacked
+- Works signed-out on public repositories (unauthenticated GitHub API, 60 req/h core limit).
+- Optional personal-access token for higher rate limits; the token never leaves the extension's privileged storage except toward `api.github.com`.
+- No analytics, no telemetry, no remote code. All requests go to `https://api.github.com`.
+
+## Install (from source)
 
 ```sh
 npm ci
@@ -13,20 +17,51 @@ npm run build
 
 Then in Chrome: open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the `dist/` directory.
 
+## Development build
+
+```sh
+npm run dev      # esbuild watch; reload the extension after changes
+```
+
+Type checking and linting: `npm run typecheck`, `npm run lint`, `npm run format:check`.
+
 ## Tests
 
 ```sh
-npm test        # unit and integration tests (Vitest)
-npm run test:e2e
+npm test         # unit and integration tests (Vitest)
+npm run test:e2e # Playwright E2E against github.com fixtures (builds for E2E first)
 ```
 
-## Scripts
+## Production build and package
 
-`dev` · `build` · `typecheck` · `lint` · `format:check` · `test` · `test:e2e` · `package` · `verify:package`
+```sh
+npm run build           # production dist/ (no test hooks, no source maps)
+npm run package         # production build + Web Store ZIP in artifacts/
+npm run verify:package  # rebuilds and proves: runtime files only, every manifest entry justified in docs/permissions.md, no dev hosts, no test flags, no token-like strings; validates the ZIP against dist/ when one exists
+```
 
-## Documentation
+## Permissions summary
 
-- `docs/progress.md` — build status
-- `docs/decisions.md` — design decisions D1–D12
-- `docs/api.md` — verified GitHub API facts
-- `docs/permissions.md` — every manifest entry, justified
+| Permission                                 | Why                                                                    |
+| ------------------------------------------ | ---------------------------------------------------------------------- |
+| `storage`                                  | Settings (sidebar state, width, preferences) in `chrome.storage.local` |
+| `https://api.github.com/*` host permission | Lets the service worker call the documented GitHub REST API            |
+| Content script on `https://github.com/*`   | Mounts the sidebar on repository and pull-request pages                |
+
+Every manifest entry is justified with a doc URL in [`docs/permissions.md`](docs/permissions.md); `verify:package` fails if the manifest drifts from that table.
+
+## Authentication and privacy model
+
+The optional token is entered only on the options page, stored only in the extension origin's IndexedDB (unreachable from content scripts), read only by the service worker, and sent only to `api.github.com` as an `Authorization` header. It is never rendered back, never logged, never written to page storage or the DOM. Details: [`PRIVACY.md`](PRIVACY.md), [`docs/security.md`](docs/security.md).
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
+
+## Clean-room statement
+
+This extension was implemented independently from a written specification and official documentation. No competitor source, assets or branding were consulted or used; see [`docs/clean-room.md`](docs/clean-room.md). Third-party items are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Not affiliated with GitHub.
+
+## CI
+
+![CI](https://github.com/AquarianNinja/Nudge-N0/actions/workflows/ci.yml/badge.svg)

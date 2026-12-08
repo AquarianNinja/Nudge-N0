@@ -64,6 +64,7 @@ async function writeOptionsHtml() {
 }
 
 async function buildAll() {
+  await rm(distDir, { recursive: true, force: true });
   await Promise.all([writeManifest(), writeOptionsHtml()]);
   await build({
     ...commonOptions,
