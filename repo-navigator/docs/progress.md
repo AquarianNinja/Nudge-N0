@@ -47,7 +47,7 @@ Status values: todo · in progress (task n) · done · blocked (reason)
 - Content-script re-injection timing for new tabs right after chrome.runtime.reload() in the harness (orphan cleanup itself is E2E-tested; recovery is manual checklist G)
 - Single-key shortcut collision check now partially resolved by URL verification; the reveal/copy toolbar and links were checked against the fixture pages only
 - Settings survive a service-worker restart (Needs manual check: Playwright cannot restart the worker; handlers are stateless — settings and the token live in chrome.storage.local/IndexedDB and are re-read per message, and options-page reload persistence is E2E-tested)
-- CI workflow execution (Needs manual check until the repository is pushed to GitHub; workflow YAML is parsed locally and every step is the same gate that runs green locally)
+- Live github.com behavior beyond the fixture pages (manual checklist A–H; E2E uses synthetic fixtures and a mock API by design)
 
 ## Open questions for the user
 
