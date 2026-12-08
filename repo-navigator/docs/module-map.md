@@ -2,4 +2,89 @@
 
 One line per key module: `path` · purpose and main exports. Update it in the step that creates or changes the module.
 
-(empty until P02)
+- `src/manifest.ts` · manifest source of truth; `buildManifest(version)` emits the baseline MV3 manifest
+- `src/shared/brand.ts` · every brand-like string (`BRAND`) so renaming is one edit
+- `src/content/bootstrap.ts` · content-script entry point: one RouteLifecycleManager, fixture tree-status feature, orphan cleanup after extension reload
+- `src/content/features/reveal-feature.ts` · reveal current file: auto-reveal, toolbar button, configurable shortcut (uses the tree-feature TreeHandle)
+- `src/content/features/copy-path-feature.ts` · copy repository-relative path via navigator.clipboard in the click gesture, aria-live announcement
+- `src/content/features/permalink-feature.ts` · copy a commit-pinned blob permalink (no extra request; uses the resolved ref)
+- `src/content/features/file-links-feature.ts` · raw/blame/history links with verified URL forms (docs/api.md)
+- `src/content/features/recent-files-feature.ts` · recent files per repository: bounded recording + sidebar list
+- `src/shared/recent-files.ts` · recent-files store over chrome.storage.local: dedupe, 10/repo + 20 repos bounds, clearable
+- `src/content/github/route-parser.ts` · github.com URL → `RouteContext`/`routeKey` (repo root, tree, blob, commit, pull request); ref text stays unresolved
+- `src/content/github/dom-adapter.ts` · GitHub page lookups (owner, repo, ref hint, main container), each with an "unknown" fallback
+- `src/content/route-lifecycle.ts` · `RouteLifecycleManager` (remount on routeKey change, one debounced observer, AbortSignal per mount) + `FeatureRegistry`
+- `tests/e2e/lifecycle.spec.ts` · lifecycle E2E: client-side root→tree→blob, back/forward, repo→PR→repo, 50 navigations, startup on file page
+- `tests/e2e/update-reload.spec.ts` · extension reload with the tab open removes orphaned UI (kept last: injection recovery after reload is slow)
+- `tests/fixtures/pages/` · synthetic github.com fixture pages with a pushState navigation helper (`__fixture-nav.js`)
+- `src/background/service-worker.ts` · module service worker; answers `PING`
+- `src/options/options.html` · options page: nine spec sections with labeled controls and live status regions
+- `src/options/options.ts` · options entry: binds controls to the settings store, token validate/save/delete via the worker, cache usage + Clear cache; never renders the token back
+- `src/options/form.ts` · pure options-form logic: clamping, patch building (`buildSettingsPatch`), token-input validation, usage formatting
+- `scripts/build.mjs` · esbuild pipeline: IIFE content bundle, ESM worker/options bundles, `dist/manifest.json` from `src/manifest.ts`; `--e2e` sets the mock-API base, `--production` erases it
+- `src/background/api/api-base.ts` · `resolveTestApiBase()` — test-only API origin from the build define (D9)
+- `tests/e2e/fixtures.ts` · persistent Chromium context with `dist/` loaded, github.com fixture interception, mock API startup, extension id
+- `tests/e2e/mock-api.ts` · local mock GitHub API server (extensible route table)
+- `tests/e2e/smoke.spec.ts` · extension loads, worker answers `PING`, content script runs on a fixture page
+- `scripts/verify-package.mjs` · final verify:package (P18): production build + forbidden-string scan, every manifest entry must have a row in docs/permissions.md, and when artifacts/ holds a ZIP its contents must equal dist/ exactly (no source maps, identical manifest)
+- `scripts/package.mjs` · production build then Web Store ZIP of runtime files only in artifacts/ (repo-navigator-for-github-v{version}.zip)
+- `src/shared/models.ts` · domain types: RepositoryIdentity, ResolvedRef, TreeEntry/TreeNode, PullRequestFile, RouteContext, TreeResponse, WorkerStatus
+- `src/shared/result.ts` · `Result<T, E>` union with `ok`/`err`/`isOk`/`isErr`
+- `src/shared/errors.ts` · error taxonomy (9 codes), `SerializedError`, `serializeError`, `isSerializedError`
+- `src/shared/messages.ts` · typed request union, `validateRequest`, `sendRequest` (15s timeout + restart retry), `ResponseOf` mapping; token requests are validated and handled only by extension-page senders
+- `src/shared/settings.ts` · settings schema v1, `DEFAULT_SETTINGS`, `migrateSettings` (per-key fallback + clamping), payload validators
+- `tests/unit/shared-core.test.ts` · unit tests for validators, error taxonomy, result helpers, settings migration
+- `src/background/storage/settings-store.ts` · settings get/set/migrate over `chrome.storage.local` (D3) + `onSettingsChanged` subscription
+- `src/background/auth/token-store.ts` · token in extension-origin IndexedDB (D4); `credentialSlotId` on save, purge callback on replace/delete
+- `src/background/cache/tree-cache.ts` · IndexedDB TreeCache: content-addressed trees, ref→SHA map with freshness window, LRU eviction, per-repo/credential-slot purge
+- `tests/mocks/chrome-storage-mock.ts` · in-memory `chrome.storage.local` + `onChanged` mock for unit tests
+- `src/background/api/github-client.ts` · GitHubClient: per-host base URL (GHE + E2E swap), documented headers, host-matched Authorization, status→error mapping, bounded server retry; `validateToken` = one `GET /rate_limit` with a candidate token, coalescer bypassed
+- `src/background/router.ts` · `handleMessage`: sender + shape validation, dispatch to data services, extension-page-only guard for token operations
+- `src/background/api/rate-limit-controller.ts` · per-host rate state from documented headers; pause-while-limited snapshots
+- `src/background/api/request-coalescer.ts` · identical in-flight requests share one fetch
+- `src/background/api/concurrency-limiter.ts` · bounded concurrent request queue
+- `docs/security.md` · threat-model table (one row per spec threat: risk, mitigation, test)
+- `src/background/api/redact.ts` · redactText/redactHeaders/redactError for every log and diagnostic path
+- `src/background/data/normalize.ts` · Git Trees DTO → domain normalization, folders-first natural ordering, truncated→lazy TreeResponse
+- `src/background/data/ref-resolver.ts` · D5 resolution: candidate prefixes, matching-refs heads/tags, segment-boundary matching, tag peel, SHA refs, default-branch fallback, ref cache
+- `src/background/data/tree-loader.ts` · recursive root tree + non-recursive directory loads, tree-cache integration
+- `src/background/data/pr-files.ts` · PR files pagination with documented 3000 max → truncated flag
+- `scripts/gen-tree-fixture.mjs` · writes 100k-entry complete + truncated tree fixtures to tests/fixtures/generated/ (git-ignored)
+- `src/background/router.ts` · message router: sender + shape validation, 6 handlers, always Result, no credentials in responses
+- `tests/e2e/tree-fetch.spec.ts` · content script → worker → mock API tree fetch; GET_STATUS envelope shape
+- `src/content/dom.ts` · `el(tag, attrs, children)` element builder (no innerHTML; handlers via `on*` attrs)
+- `src/content/chrome-area.ts` · safe `chrome.storage.local` accessor (null when unavailable)
+- `src/content/settings-reader.ts` · `loadSettings`/`saveSettingsPatch`/`subscribeToSettings` for content scripts (D3)
+- `src/content/sidebar/theme.ts` · `SIDEBAR_CSS`: Primer custom properties with fallbacks, toolbar and virtualized `.tree-row` styles
+- `src/content/sidebar/shell.ts` · `createSidebarShell()`: shadow-DOM host, open/width persistence, resize separator, header/indicators, aria-live states
+- `src/content/sidebar/shortcuts.ts` · shortcut parsing/matching + typing-target guard, `installShortcut`
+- `src/content/features/sidebar-feature.ts` · sidebar singleton: `getSidebarShell`/`whenSidebarShell`, RESOLVE_REF + GET_STATUS header, orphan cleanup
+- `src/content/tree/view-model.ts` · `buildTree` (sorted hierarchy), `flattenVisible` (FlatRow with aria set/pos), `markLazy`, `mergeLazyChildren`, `findNode`
+- `src/content/tree/urls.ts` · per-segment-encoded GitHub URL builders (tree/blob/raw/blame/commits), `safeExternalUrl` scheme guard, `currentFilePath`
+- `src/content/tree/ui-state.ts` · expanded-set + scroll persistence under `treeUiState` with LRU trim (20 repos)
+- `src/content/tree/renderer.ts` · D6 windowed renderer: row pool keyed by index, spacer + absolute rows, overscan, folder loading/error states, keyboard (arrows/Home/End/type-ahead, focusin sync)
+- `src/content/features/tree-feature.ts` · tree mount: await sidebar shell, GET_REPOSITORY_TREE, lazy GET_DIRECTORY_TREE on expand, highlight + auto-reveal current blob, state persistence
+- `tests/e2e/tree.spec.ts` · 7 tree E2E: render/expand, native links, lazy merge, keyboard ARIA traversal, highlight/reveal, persistence, axe scan
+- `src/icons/resolver.ts` · pure `IconResolver`: basename/extension/path/isDirectory → IconKey (exact files, folder names, test/CI path patterns, case-insensitive)
+- `src/icons/theme.ts` · `ICON_THEME`: original 16x16 geometric glyphs (fills/strokes/dots) in a mid-tone light/dark palette, 44 keys
+- `src/icons/renderer.ts` · `createIconElement` via createElementNS, aria-hidden, template cache
+- `src/content/search/fuzzy.ts` · own fuzzy matcher: name-over-path weights, word-start/consecutive bonuses, allocation-free scoring (`bestScore`) + range materialization (`fuzzyMatch`)
+- `src/content/search/index.ts` · `SearchIndex`: O(n) build from the tree, incremental insert on lazy load, bounded top-K search (50 results)
+- `src/content/search/ui.ts` · `SearchList`: listbox with `<mark>` range highlighting, roving selection, Enter activation
+- `src/content/search/palette.ts` · `SearchPalette`: shortcut-opened overlay with coverage notice; Escape closes and restores focus (shadow-root aware)
+- `tests/e2e/search.spec.ts` · 7 search E2E: sticky field, mark highlighting, escape focus restore, palette shortcut, no-network assertion, lazy coverage notice
+- `src/content/pr/view-model.ts` · `buildPrTree`: flat PR file list → directory hierarchy with per-folder additions/deletions/file counts
+- `src/content/features/pr-feature.ts` · PR changed-files tree: GET_PULL_REQUEST_FILES, status text + counts (never color alone), rename previous paths, folder totals, partial-coverage notice, manual refresh, no polling
+- `src/content/github/dom-adapter.ts` (PR part) · `pullRequestFilesUrl` fallback + `pullRequestDiffUrl` native-diff anchor (page behavior; falls back to the files view)
+- `tests/e2e/pr.spec.ts` · 5 PR E2E: statuses/counts, rename + removed files, folder totals/collapse, native diff link, refresh, 3000-file truncated notice (paginated mock)
+- `tests/unit/pr-tree.test.ts` · hierarchy, folder rollup, totals, rename/removed handling
+- `tests/unit/search.test.ts` · ranking/ranges, lazy extension, 100k latency (worst keystroke recorded)
+- `tests/unit/icons.test.ts` · icon resolution: dotfiles, multi-dot names, case-insensitivity, unknown types, theme coverage
+- `tests/unit/tree-view.test.ts` · unit tests: hierarchy sort, flatten/expand, dotfiles, lazy merge, URL encoding, `currentFilePath`
+- `.github/workflows/ci.yml` (repo root) · CI on push and PR: npm ci, format check, lint, typecheck, unit tests, package + verify:package, build:e2e, Chromium install, Playwright E2E (headless `channel: chromium` — no virtual display needed); all steps run in repo-navigator/
+- `.github/workflows/release.yml` (repo root) · on `v*` tags: all checks, package, verify:package, then the tag's release page gets artifacts/*.zip attached via the GitHub CLI (contents:write)
+- `.github/dependabot.yml` (repo root) · weekly npm (directory /repo-navigator) and github-actions updates
+- `.github/ISSUE_TEMPLATE/` + `.github/PULL_REQUEST_TEMPLATE.md` (repo root) · bug/feature templates and a PR checklist with the full local gate
+- `src/shared/generated-paths.ts` \u00b7 P20 built-in generated/vendor pattern list: `isGeneratedPath` (segments anywhere / lockfile names / .min.js/.min.css suffixes) and `countGeneratedPaths` (hidden top-level entries, no descent)
+- `tests/e2e/generated-filter.spec.ts` \u00b7 3 P20 E2E on the generated-repo mock fixture: default-off, live toggle with count notice + search filtering + re-enable, index after lazy loads
+- `tests/unit/generated-paths.test.ts` \u00b7 matcher, tree filter + renumbering, count, search-index exclusion, settings default

@@ -1,0 +1,13 @@
+dist/
+artifacts/
+node_modules/
+coverage/
+tests/fixtures/generated/
+.logs/
+package-lock.json
+prompts/
+spec/
+START_HERE.md
+Guide v-1.0
+test-results/
+playwright-report/
