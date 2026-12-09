@@ -28,20 +28,20 @@ An end-to-end, credit-conscious playbook for building an original, unified Chrom
 ## Navigation
 
 | [![01 Research](https://img.shields.io/badge/01_RESEARCH-2563EB?style=for-the-badge)](#phase-01--research) | [![02 Discovery](https://img.shields.io/badge/02_DISCOVERY-7C3AED?style=for-the-badge)](#phase-02--discovery) | [![03 Blueprint](https://img.shields.io/badge/03_BLUEPRINT-0891B2?style=for-the-badge)](#phase-03--blueprint) | [![04 Build](https://img.shields.io/badge/04_BUILD-059669?style=for-the-badge)](#phase-04--development) |
-| :---: | :---: | :---: | :---: |
-| [Extension intelligence](#phase-01--research) | [User decisions](#phase-02--discovery) | [Product and design](#phase-03--blueprint) | [Modular implementation](#phase-04--development) |
+| :--------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------: |
+|                               [Extension intelligence](#phase-01--research)                                |                                    [User decisions](#phase-02--discovery)                                     |                                  [Product and design](#phase-03--blueprint)                                   |                            [Modular implementation](#phase-04--development)                             |
 
 | [![05 Quality](https://img.shields.io/badge/05_QUALITY-D97706?style=for-the-badge)](#phase-05--quality) | [![06 Release](https://img.shields.io/badge/06_RELEASE-DB2777?style=for-the-badge)](#phase-06--release) | [![07 Continuity](https://img.shields.io/badge/07_CONTINUITY-64748B?style=for-the-badge)](#phase-07--continuity) | [![Tracker](https://img.shields.io/badge/TRACKER-475569?style=for-the-badge)](#milestone-tracker) |
-| :---: | :---: | :---: | :---: |
-| [QA and security](#phase-05--quality) | [Distribution](#phase-06--release) | [Agent handoffs](#phase-07--continuity) | [Project progress](#milestone-tracker) |
+| :-----------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------: |
+|                                  [QA and security](#phase-05--quality)                                  |                                   [Distribution](#phase-06--release)                                    |                                     [Agent handoffs](#phase-07--continuity)                                      |                              [Project progress](#milestone-tracker)                               |
 
 > [!NOTE]
 > These are clickable section tabs within a single Markdown document, not custom tabs in GitHub's native repository navigation. All prompts are self-contained copyable blocks. Expand one prompt at a time. No custom JavaScript is required. If a badge image fails to load, use the text links beneath it.
 
 ## Start here
 
-| **01 — Prepare** | **02 — Research** | **03 — Decide** | **04 — Build** |
-| :--- | :--- | :--- | :--- |
+| **01 — Prepare**                                                | **02 — Research**                                               | **03 — Decide**                                   | **04 — Build**                               |
+| :-------------------------------------------------------------- | :-------------------------------------------------------------- | :------------------------------------------------ | :------------------------------------------- |
 | Open the same local Git repository in your chosen coding agent. | Add the actual ranked extension research Markdown to `inputs/`. | Approve functional requirements bucket by bucket. | Build one approved micro-sprint per session. |
 
 **The mission:** identify the most valuable capabilities from the recommended GitHub Chrome extensions, study their observable functionality and permitted public source material, consolidate overlap, and create an original product that is secure, modular, fast and highly configurable. The goal is not to reproduce 50 extensions indiscriminately.
@@ -127,27 +127,27 @@ The agent must verify the installed version's supported project-instruction mech
 
 ## Prompt index
 
-| ID | Click to open prompt | Execution frequency | Relative workload |
-| :---: | :--- | :--- | :---: |
-| 01 | [Initialize project and memory](#prompt-01--initialize-project-and-memory) | Once | 🟢 Low |
-| 02 | [Import and audit research](#prompt-02--import-and-audit-research) | Per input | 🟡 Medium |
-| 03 | [Reverse engineer extensions](#prompt-03--reverse-engineer-extensions) | 3–5 extensions per batch | 🔴 High |
-| 04 | [Consolidate functional buckets](#prompt-04--consolidate-functional-buckets) | After research; shard if needed | 🟡 Medium |
-| 05 | [Interactive bucket discovery](#prompt-05--interactive-bucket-discovery) | Every bucket | 🟢 Low |
-| 06 | [Innovation discovery](#prompt-06--innovation-discovery) | After bucket decisions | 🟡 Medium |
-| 07 | [Product blueprint](#prompt-07--product-blueprint) | After requirements | 🟡 Medium |
-| 08 | [UI and UX design](#prompt-08--ui-and-ux-design) | Per screen group | 🟡 Medium |
-| 09 | [Technical architecture](#prompt-09--technical-architecture) | Baseline, then focused updates | 🔴 High |
-| 10 | [Installable extension foundation](#prompt-10--installable-extension-foundation) | Once, subdivide as needed | 🔴 High |
-| 11 | [Feature micro-sprints](#prompt-11--feature-micro-sprints) | Every approved micro-sprint | 🟡 Medium |
-| 12 | [AI intelligence](#prompt-12--ai-intelligence) | Every AI micro-sprint | 🔴 High |
-| 13A | [Functional QA](#prompt-13a--functional-qa) | Major feature batches | 🟡 Medium |
-| 13B | [Visual QA](#prompt-13b--visual-qa) | UI milestones | 🟡 Medium |
-| 13C | [Security and privacy](#prompt-13c--security-and-privacy) | Major releases | 🔴 High |
-| 13D | [Performance and scalability](#prompt-13d--performance-and-scalability) | Major milestones | 🟡 Medium |
-| 14 | [Packaging and release](#prompt-14--packaging-and-release) | Every release | 🟡 Medium |
-| 15 | [Resume after a limit](#prompt-15--resume-after-a-limit) | As needed | 🟢 Low |
-| 16 | [Emergency checkpoint](#prompt-16--emergency-checkpoint) | As needed | 🟢 Low |
+| ID  | Click to open prompt                                                             | Execution frequency             | Relative workload |
+| :-: | :------------------------------------------------------------------------------- | :------------------------------ | :---------------: |
+| 01  | [Initialize project and memory](#prompt-01--initialize-project-and-memory)       | Once                            |      🟢 Low       |
+| 02  | [Import and audit research](#prompt-02--import-and-audit-research)               | Per input                       |     🟡 Medium     |
+| 03  | [Reverse engineer extensions](#prompt-03--reverse-engineer-extensions)           | 3–5 extensions per batch        |      🔴 High      |
+| 04  | [Consolidate functional buckets](#prompt-04--consolidate-functional-buckets)     | After research; shard if needed |     🟡 Medium     |
+| 05  | [Interactive bucket discovery](#prompt-05--interactive-bucket-discovery)         | Every bucket                    |      🟢 Low       |
+| 06  | [Innovation discovery](#prompt-06--innovation-discovery)                         | After bucket decisions          |     🟡 Medium     |
+| 07  | [Product blueprint](#prompt-07--product-blueprint)                               | After requirements              |     🟡 Medium     |
+| 08  | [UI and UX design](#prompt-08--ui-and-ux-design)                                 | Per screen group                |     🟡 Medium     |
+| 09  | [Technical architecture](#prompt-09--technical-architecture)                     | Baseline, then focused updates  |      🔴 High      |
+| 10  | [Installable extension foundation](#prompt-10--installable-extension-foundation) | Once, subdivide as needed       |      🔴 High      |
+| 11  | [Feature micro-sprints](#prompt-11--feature-micro-sprints)                       | Every approved micro-sprint     |     🟡 Medium     |
+| 12  | [AI intelligence](#prompt-12--ai-intelligence)                                   | Every AI micro-sprint           |      🔴 High      |
+| 13A | [Functional QA](#prompt-13a--functional-qa)                                      | Major feature batches           |     🟡 Medium     |
+| 13B | [Visual QA](#prompt-13b--visual-qa)                                              | UI milestones                   |     🟡 Medium     |
+| 13C | [Security and privacy](#prompt-13c--security-and-privacy)                        | Major releases                  |      🔴 High      |
+| 13D | [Performance and scalability](#prompt-13d--performance-and-scalability)          | Major milestones                |     🟡 Medium     |
+| 14  | [Packaging and release](#prompt-14--packaging-and-release)                       | Every release                   |     🟡 Medium     |
+| 15  | [Resume after a limit](#prompt-15--resume-after-a-limit)                         | As needed                       |      🟢 Low       |
+| 16  | [Emergency checkpoint](#prompt-16--emergency-checkpoint)                         | As needed                       |      🟢 Low       |
 
 Workload labels describe relative task complexity, not actual token counts, subscription credits or execution time. Split any task further if necessary.
 
@@ -157,8 +157,8 @@ Workload labels describe relative task complexity, not actual token counts, subs
 
 ![Research](https://img.shields.io/badge/PHASE_01-RESEARCH_AND_FUNCTIONAL_INTELLIGENCE-2563EB?style=for-the-badge)
 
-| Inputs | Deliverables | Exit gate |
-| :--- | :--- | :--- |
+| Inputs                                            | Deliverables                                                                  | Exit gate                                                              |
+| :------------------------------------------------ | :---------------------------------------------------------------------------- | :--------------------------------------------------------------------- |
 | Actual ranked extension report and public sources | Extension registry, evidence, function catalog, traceability, discovery queue | Research batches accounted for; proposed features are not yet approved |
 
 ### Prompt 01 — Initialize project and memory
@@ -396,24 +396,24 @@ flowchart TD
     class A,B,C,D group;
 ```
 
-| Bucket | Functional domain | Illustrative capabilities |
-| :---: | :--- | :--- |
-| B01 | 🗂️ Repository exploration | File trees, directory navigation, breadcrumbs, sidebars |
-| B02 | 🎨 Visual enhancements | Material icons, themes, typography, code readability |
-| B03 | 🔎 Search and navigation | Quick file search, semantic search, command palette, shortcuts |
-| B04 | 🧩 Code intelligence | Symbols, dependencies, code explanations, repository understanding |
-| B05 | 🤖 AI agents and assistants | Contextual AI, repository Q&A, model integrations, task planning |
-| B06 | 🔀 Pull requests and reviews | Review queues, PR summaries, intelligent diffs |
-| B07 | 🌿 Git intelligence | Commit history, blame, branches, contribution insights |
-| B08 | 📋 Issues and projects | Triage, labels, task tracking, workflow productivity |
-| B09 | 🔔 Notifications | Unified inbox, filtering and prioritization |
-| B10 | ⭐ Repository organization | Stars, collections, favorites, recent repositories |
-| B11 | ⚙️ Actions and CI/CD | Workflow status, build logs, failure analysis |
-| B12 | 📦 Downloads and releases | File downloads, export, release assets |
-| B13 | 📚 Documentation intelligence | README enhancement, Markdown and documentation navigation |
-| B14 | 🔗 IDE integration | Claude Code, Antigravity, editor and workflow handoffs |
-| B15 | 🛡️ Security and privacy | Permissions, sensitive data, enterprise-aware controls |
-| B16 | 🎛️ Personalization and platform | Feature toggles, preferences, profiles, accessibility, performance |
+| Bucket | Functional domain               | Illustrative capabilities                                          |
+| :----: | :------------------------------ | :----------------------------------------------------------------- |
+|  B01   | 🗂️ Repository exploration       | File trees, directory navigation, breadcrumbs, sidebars            |
+|  B02   | 🎨 Visual enhancements          | Material icons, themes, typography, code readability               |
+|  B03   | 🔎 Search and navigation        | Quick file search, semantic search, command palette, shortcuts     |
+|  B04   | 🧩 Code intelligence            | Symbols, dependencies, code explanations, repository understanding |
+|  B05   | 🤖 AI agents and assistants     | Contextual AI, repository Q&A, model integrations, task planning   |
+|  B06   | 🔀 Pull requests and reviews    | Review queues, PR summaries, intelligent diffs                     |
+|  B07   | 🌿 Git intelligence             | Commit history, blame, branches, contribution insights             |
+|  B08   | 📋 Issues and projects          | Triage, labels, task tracking, workflow productivity               |
+|  B09   | 🔔 Notifications                | Unified inbox, filtering and prioritization                        |
+|  B10   | ⭐ Repository organization      | Stars, collections, favorites, recent repositories                 |
+|  B11   | ⚙️ Actions and CI/CD            | Workflow status, build logs, failure analysis                      |
+|  B12   | 📦 Downloads and releases       | File downloads, export, release assets                             |
+|  B13   | 📚 Documentation intelligence   | README enhancement, Markdown and documentation navigation          |
+|  B14   | 🔗 IDE integration              | Claude Code, Antigravity, editor and workflow handoffs             |
+|  B15   | 🛡️ Security and privacy         | Permissions, sensitive data, enterprise-aware controls             |
+|  B16   | 🎛️ Personalization and platform | Feature toggles, preferences, profiles, accessibility, performance |
 
 These are provisional categories; the research determines the final taxonomy.
 
@@ -496,8 +496,8 @@ Update the project checkpoint and stop before commencing user interviews.
 
 ![Discovery](https://img.shields.io/badge/PHASE_02-INTERACTIVE_REQUIREMENTS-7C3AED?style=for-the-badge)
 
-| Inputs | Deliverables | Exit gate |
-| :--- | :--- | :--- |
+| Inputs                                                   | Deliverables                                    | Exit gate                                                               |
+| :------------------------------------------------------- | :---------------------------------------------- | :---------------------------------------------------------------------- |
 | Proposed features, research evidence and discovery queue | Locked bucket decisions and innovation register | Explicit approval for every completed bucket; unresolved items recorded |
 
 ```mermaid
@@ -582,10 +582,10 @@ Stop at the completed bucket checkpoint. If the session ends mid-interview, pers
 
 **B01-Q001:** How should the repository file tree appear on GitHub?
 
-| Option A | Option B | Option C |
-| :--- | :--- | :--- |
-| Persistent IDE-style sidebar | Collapsible sidebar on demand | Adaptive user-configurable sidebar |
-| Fast continuous navigation | Maximum screen space | Choice of persistent, compact or collapsed view |
+| Option A                     | Option B                      | Option C                                        |
+| :--------------------------- | :---------------------------- | :---------------------------------------------- |
+| Persistent IDE-style sidebar | Collapsible sidebar on demand | Adaptive user-configurable sidebar              |
+| Fast continuous navigation   | Maximum screen space          | Choice of persistent, compact or collapsed view |
 
 **Suggested option:** C, if the added implementation complexity is acceptable. Subsequent questions can address icons, filtering, branch switching, shortcuts and accessibility. Record the actual user decision rather than assuming the recommendation is accepted.
 
@@ -656,8 +656,8 @@ Update the project checkpoint and stop.
 
 ![Blueprint](https://img.shields.io/badge/PHASE_03-PRODUCT_DESIGN_AND_ARCHITECTURE-0891B2?style=for-the-badge)
 
-| Inputs | Deliverables | Exit gate |
-| :--- | :--- | :--- |
+| Inputs                                         | Deliverables                                                          | Exit gate                                               |
+| :--------------------------------------------- | :-------------------------------------------------------------------- | :------------------------------------------------------ |
 | Approved requirements and innovation decisions | PRD, design system, module contracts, threat model and sprint backlog | Product, material design and technical choices approved |
 
 ### Prompt 07 — Product blueprint
@@ -724,13 +724,13 @@ Persist the documents, update the project checkpoint, and stop.
 
 #### Illustrative interface layout
 
-| Explorer | Native GitHub workspace | Optional AI companion |
-| :--- | :--- | :--- |
-| 🗂️ Repository tree | **Repository / selected branch** | 🤖 Contextual assistant |
-| 🔍 Filter files | File content and native actions | Explain selected file |
-| 📄 `src/` | Pull requests, issues and actions | Summarize changes |
-| 📄 `README.md` | Native navigation remains intact | Ask a repository question |
-| ⭐ Favorites | Responsive, accessible layout | Explicit context controls |
+| Explorer           | Native GitHub workspace           | Optional AI companion     |
+| :----------------- | :-------------------------------- | :------------------------ |
+| 🗂️ Repository tree | **Repository / selected branch**  | 🤖 Contextual assistant   |
+| 🔍 Filter files    | File content and native actions   | Explain selected file     |
+| 📄 `src/`          | Pull requests, issues and actions | Summarize changes         |
+| 📄 `README.md`     | Native navigation remains intact  | Ask a repository question |
+| ⭐ Favorites       | Responsive, accessible layout     | Explicit context controls |
 
 This is a conceptual layout, not a final UI or approved scope.
 
@@ -893,8 +893,8 @@ Save the architecture baseline, update the checkpoint, and stop.
 
 ![Development](https://img.shields.io/badge/PHASE_04-INCREMENTAL_ENGINEERING-059669?style=for-the-badge)
 
-| Inputs | Deliverables | Exit gate |
-| :--- | :--- | :--- |
+| Inputs                                      | Deliverables                                             | Exit gate                                           |
+| :------------------------------------------ | :------------------------------------------------------- | :-------------------------------------------------- |
 | Approved blueprint, design and architecture | Installable MV3 foundation, feature modules, optional AI | Built, integrated and tested against approved scope |
 
 ### Prompt 10 — Installable extension foundation
@@ -1019,16 +1019,16 @@ Stop after completing or safely checkpointing the selected micro-sprint.
 <details>
 <summary><strong>Example micro-sprint breakdown · Repository Explorer</strong></summary>
 
-| Sprint | Scope | Expected result |
-| :---: | :--- | :--- |
-| 1 | Sidebar shell | Mount, resize and collapse |
-| 2 | Repository file tree | Retrieve and display file hierarchy |
-| 3 | Material file icons | Use appropriately licensed file and folder icons |
-| 4 | File filtering | Search and filter large trees |
-| 5 | Branch navigation | Synchronize with selected Git reference |
-| 6 | Navigation shortcuts | Efficient file and folder navigation |
-| 7 | Favorites and recent files | Persist repository-specific preferences |
-| 8 | Resilience | Large repositories and dynamic GitHub navigation |
+| Sprint | Scope                      | Expected result                                  |
+| :----: | :------------------------- | :----------------------------------------------- |
+|   1    | Sidebar shell              | Mount, resize and collapse                       |
+|   2    | Repository file tree       | Retrieve and display file hierarchy              |
+|   3    | Material file icons        | Use appropriately licensed file and folder icons |
+|   4    | File filtering             | Search and filter large trees                    |
+|   5    | Branch navigation          | Synchronize with selected Git reference          |
+|   6    | Navigation shortcuts       | Efficient file and folder navigation             |
+|   7    | Favorites and recent files | Persist repository-specific preferences          |
+|   8    | Resilience                 | Large repositories and dynamic GitHub navigation |
 
 The actual sprint order and scope must reflect approved requirements.
 
@@ -1116,8 +1116,8 @@ Complete only the current AI micro-sprint, update the project checkpoint, and st
 ![Quality](https://img.shields.io/badge/PHASE_05-QUALITY_SECURITY_AND_PERFORMANCE-D97706?style=for-the-badge)
 
 | [Functional QA](#prompt-13a--functional-qa) | [Visual QA](#prompt-13b--visual-qa) | [Security](#prompt-13c--security-and-privacy) | [Performance](#prompt-13d--performance-and-scalability) |
-| :---: | :---: | :---: | :---: |
-| 🧪 Behavior and regressions | 🎨 UI and accessibility | 🛡️ Trust and privacy | ⚡ Browser responsiveness |
+| :-----------------------------------------: | :---------------------------------: | :-------------------------------------------: | :-----------------------------------------------------: |
+|         🧪 Behavior and regressions         |       🎨 UI and accessibility       |             🛡️ Trust and privacy              |                ⚡ Browser responsiveness                |
 
 ### Prompt 13A — Functional QA
 
@@ -1351,12 +1351,12 @@ Update the project checkpoint and stop.
 
 ### Release quality gate
 
-| Gate | Required evidence |
-| :--- | :--- |
-| Functional | Approved feature IDs and test results; known gaps recorded |
-| Visual | Rendered UI checked where available; accessibility findings |
-| Security | Critical/high risks resolved or flagged as blockers; permissions and privacy reviewed |
-| Performance | Evidence against approved performance budgets; limitations disclosed |
+| Gate        | Required evidence                                                                     |
+| :---------- | :------------------------------------------------------------------------------------ |
+| Functional  | Approved feature IDs and test results; known gaps recorded                            |
+| Visual      | Rendered UI checked where available; accessibility findings                           |
+| Security    | Critical/high risks resolved or flagged as blockers; permissions and privacy reviewed |
+| Performance | Evidence against approved performance budgets; limitations disclosed                  |
 
 [↑ Navigation](#navigation) · [Next phase →](#phase-06--release)
 
@@ -1571,32 +1571,32 @@ Edit the checkboxes in the source Markdown to track progress if desired. The aut
 
 ## Permanent product principles
 
-| Principle | Expected outcome |
-| :--- | :--- |
-| One extension, many modules | Eliminate needless overlapping extension installations |
+| Principle                   | Expected outcome                                          |
+| :-------------------------- | :-------------------------------------------------------- |
+| One extension, many modules | Eliminate needless overlapping extension installations    |
 | Local-first where practical | Reduce unnecessary external processing and infrastructure |
-| Individual feature toggles | Enable only needed capabilities |
-| Native GitHub compatibility | Enhance rather than obstruct existing controls |
-| Optional AI intelligence | Keep core productivity useful without AI services |
-| Privacy by design | Protect repository content and sensitive information |
-| Original implementation | Learn from public evidence; respect licenses and IP |
-| Premium UI/UX | Cohesive, professional, accessible experience |
-| Persistent project memory | Transfer work between agents without restarting |
-| Non-regression | Preserve previously approved functionality |
-| User-controlled scope | No silent major requirements, costs or external actions |
-| Extensible architecture | Add future modules without unnecessary rewrites |
+| Individual feature toggles  | Enable only needed capabilities                           |
+| Native GitHub compatibility | Enhance rather than obstruct existing controls            |
+| Optional AI intelligence    | Keep core productivity useful without AI services         |
+| Privacy by design           | Protect repository content and sensitive information      |
+| Original implementation     | Learn from public evidence; respect licenses and IP       |
+| Premium UI/UX               | Cohesive, professional, accessible experience             |
+| Persistent project memory   | Transfer work between agents without restarting           |
+| Non-regression              | Preserve previously approved functionality                |
+| User-controlled scope       | No silent major requirements, costs or external actions   |
+| Extensible architecture     | Add future modules without unnecessary rewrites           |
 
 ## Reference resources
 
 Official documentation for the agent to verify during relevant phases:
 
-| Resource | Open documentation |
-| :--- | :--- |
-| Chrome extension development | [Chrome Extensions](https://developer.chrome.com/docs/extensions/) |
-| Chrome Web Store compliance | [Program policies](https://developer.chrome.com/docs/webstore/program-policies/) |
-| GitHub integration | [GitHub REST API](https://docs.github.com/en/rest) · [GitHub GraphQL API](https://docs.github.com/en/graphql) |
-| GitHub Markdown rendering | [README and links](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes) · [Collapsible sections](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-collapsed-sections) · [Diagrams](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams) |
-| Badge graphics | [Shields.io](https://shields.io/) |
+| Resource                     | Open documentation                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| :--------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chrome extension development | [Chrome Extensions](https://developer.chrome.com/docs/extensions/)                                                                                                                                                                                                                                                                                                                                                                                 |
+| Chrome Web Store compliance  | [Program policies](https://developer.chrome.com/docs/webstore/program-policies/)                                                                                                                                                                                                                                                                                                                                                                   |
+| GitHub integration           | [GitHub REST API](https://docs.github.com/en/rest) · [GitHub GraphQL API](https://docs.github.com/en/graphql)                                                                                                                                                                                                                                                                                                                                      |
+| GitHub Markdown rendering    | [README and links](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes) · [Collapsible sections](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-collapsed-sections) · [Diagrams](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams) |
+| Badge graphics               | [Shields.io](https://shields.io/)                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 ---
 
